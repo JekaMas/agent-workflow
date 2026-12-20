@@ -18,8 +18,8 @@ python3 -B scripts/bootstrap.py personal --replace-global --apply
 The first command previews. The second is appropriate only under explicit authority
 to replace personal instructions. It backs up existing Codex/Claude instruction
 files, installs the exact committed package into a detached Git release checkout, and
-links thin global instructions plus four distinctly named skills: sdd-workflow,
-sdd-maintenance, sdd-go and sdd-rust. It does not install global openspec-* adapters,
+links thin global instructions plus distinctly named skills: sdd-workflow,
+sdd-maintenance, sdd-go, sdd-rust and the opt-in sdd-swarm. It does not install global openspec-* adapters,
 which could shadow project implementations. Existing unrelated skills stay intact.
 `--workspace-root <container>` additionally replaces that workspace's AGENTS.md
 with the generic multi-repository router, with its own backup. Do not use this
@@ -41,8 +41,10 @@ State and original backups live under `~/.local/share/agent-workflow/`.
 maps each prior file and original symlink. To restore initial instructions, inspect
 that record and replace only the managed links with their saved original files or
 symlink targets. A release rollback uses a clean checkout of the chosen earlier
-release and the personal installer again; do not manually move current without
-reconciling its state file. Never publish personal backups with this package.
+release and the current personal installer again; do not manually move current
+without reconciling its state file. A rollback to a release without sdd-swarm
+previews and removes its managed client links. Never publish personal backups
+with this package.
 
 ## New repository or existing repository without OpenSpec
 
@@ -75,6 +77,11 @@ OpenSpec configuration and docs/SDD_WORKFLOW.md. It installs no tools, dependenc
 models, plugins or hooks. OpenSpec remains a separately installed prerequisite;
 its absence is not successful native validation. Review and commit generated files,
 .gitmodules and the gitlink. Ignored required outputs and unowned collisions fail.
+
+Adopted projects receive the Codex and Claude swarm routes for explicit
+invocation. Set `"swarm_mode": false` in a profile to omit them.
+Ordinary OpenSpec operations remain the default.
+See [swarm delivery](swarm-delivery.md) for roles and scope.
 
 ## Existing OpenSpec or custom workflow integration
 
@@ -187,7 +194,7 @@ its exact shared source. Existing adopted repositories receive new routes throug
 the usual reviewed bootstrap preview/apply update. Custom integrations can use the reviewed prepare/adopt path above, or retain reviewed local adapters/relative links; no automatic overwrite. Removing
 languages that would orphan managed routes requires an explicit migration.
 
-Personal installation still exposes only the four sdd-* routers, avoiding a
+Personal installation exposes the sdd-* routers, avoiding a
 second global copy of specialist names. Those routers can load conditional
 specialists from their selected package when no project equivalent exists.
 

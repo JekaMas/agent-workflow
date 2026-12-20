@@ -116,7 +116,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Pilot adoption: Native strict validation, project guidance and completed checkboxes pass.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R1.P1.NEGATIVE.02",
@@ -177,7 +177,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Native strict validation reports a warning: The actual native strict validator accepts x-tracker.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R1.P2.NEGATIVE.02",
@@ -205,7 +205,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Native strict validation reports a warning: Non-strict validation warns and succeeds; strict validation and the wrapper fail.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R1.P2.NEGATIVE.03",
@@ -233,7 +233,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Native strict validation reports a warning: The native discarded-content warning fails strict validation and the wrapper.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R1.P2.NEGATIVE.04",
@@ -261,7 +261,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Native strict validation reports a warning: Strict validation reports the ignored unknown key instead of passing.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R2.P1.POSITIVE.01",
@@ -317,7 +317,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Existing consumer migration: Native sourcePath and line locate the exact unchanged checkbox; all_done guidance requires review.",
-      "source_sha256": "bb22f56ee084e2a7dbce7e8f485cd785d7be5b561ac65a5035f074269dd34776"
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4"
     },
     {
       "id": "R2.P1.NEGATIVE.03",

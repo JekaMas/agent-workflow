@@ -4,7 +4,9 @@
 from __future__ import annotations
 
 import argparse
+from bisect import bisect_left
 from collections import defaultdict
+from collections.abc import Callable
 import datetime as dt
 from functools import lru_cache
 import hashlib
@@ -653,8 +655,21 @@ class EvidenceGraph:
         evidence_paths: list[Path] | None = None,
         requested_selectors: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
-        statuses = load_observed_statuses(self, evidence_paths or [])
-        return {
+        fingerprint = case_evidence_fingerprint
+        query = None
+        # Consumers can supply different dependency inventories, projections, or
+        # receipt admission. Use their existing entry points, without assuming
+        # the stock watch set is sufficient for their contracts.
+        if (dependency_snapshot is _DEFAULT_DEPENDENCY_SNAPSHOT
+                and fingerprint is _DEFAULT_CASE_FINGERPRINT
+                and load_observed_statuses is _DEFAULT_LOAD_STATUSES
+                and path_glob_matches is _DEFAULT_PATH_GLOB_MATCHES):
+            query = _DependencyQuery(self.root)
+            fingerprint = query.fingerprint
+            statuses = _load_observed_statuses(self, evidence_paths or [], fingerprint)
+        else:
+            statuses = load_observed_statuses(self, evidence_paths or [])
+        description = {
             **self.summary(selection),
             "requested_selectors": requested_selectors or {},
             "nodes": {
@@ -664,13 +679,16 @@ class EvidenceGraph:
                     identity: {
                         **self.cases[identity],
                         "latest_observed_status": statuses.get(identity, "not_loaded"),
-                        "current_evidence_fingerprint": case_evidence_fingerprint(self, identity),
+                        "current_evidence_fingerprint": fingerprint(self, identity),
                     }
                     for identity in selection["cases"]
                 },
                 "commands": {identity: self.commands[identity] for identity in selection["commands"]},
             },
         }
+        if query is not None:
+            query.verify()
+        return description
 
 
 def repository_files(root: Path) -> list[str]:
@@ -706,6 +724,14 @@ def dependency_snapshot(root: Path, patterns: list[str]) -> dict[str, list[dict[
 
 
 def case_evidence_fingerprint(graph: EvidenceGraph, case_id: str) -> str:
+    return _case_evidence_fingerprint(graph, case_id, dependency_snapshot)
+
+
+def _case_evidence_fingerprint(
+    graph: EvidenceGraph,
+    case_id: str,
+    snapshot: Callable[[Path, list[str]], dict[str, list[dict[str, str]]]],
+) -> str:
     case = graph.cases[case_id]
     property_row = graph.properties[case["property_id"]]
     requirement = graph.requirements[property_row["requirement_id"]]
@@ -717,12 +743,18 @@ def case_evidence_fingerprint(graph: EvidenceGraph, case_id: str) -> str:
         "execution": json.loads(command_key(command)),
         "runner": command["runner"],
         "test_namespace": command.get("test_namespace"),
-        "dependencies": dependency_snapshot(graph.root, case["invalidation_dependencies"]),
+        "dependencies": snapshot(graph.root, case["invalidation_dependencies"]),
     }
     return sha256_bytes(canonical_json(value))
 
 
 def load_observed_statuses(graph: EvidenceGraph, paths: list[Path]) -> dict[str, str]:
+    return _load_observed_statuses(graph, paths, case_evidence_fingerprint)
+
+
+def _load_observed_statuses(
+    graph: EvidenceGraph, paths: list[Path], fingerprint: Callable[[EvidenceGraph, str], str],
+) -> dict[str, str]:
     statuses: dict[str, str] = {}
     for raw_path in paths:
         path = raw_path if raw_path.is_absolute() else graph.root / raw_path
@@ -735,11 +767,74 @@ def load_observed_statuses(graph: EvidenceGraph, paths: list[Path]) -> dict[str,
         for case_id, row in report.get("cases", {}).items():
             if case_id not in graph.cases or not isinstance(row, dict):
                 continue
-            if row.get("evidence_fingerprint") == case_evidence_fingerprint(graph, case_id):
+            if row.get("evidence_fingerprint") == fingerprint(graph, case_id):
                 statuses[case_id] = str(row.get("status", "unknown"))
             else:
                 statuses[case_id] = "stale"
     return statuses
+
+
+_DEFAULT_DEPENDENCY_SNAPSHOT = dependency_snapshot
+_DEFAULT_CASE_FINGERPRINT = case_evidence_fingerprint
+_DEFAULT_LOAD_STATUSES = load_observed_statuses
+_DEFAULT_PATH_GLOB_MATCHES = path_glob_matches
+
+
+class _DependencyQuery:
+    """Share bytes within one static description and recheck before returning it."""
+
+    def __init__(self, root: Path):
+        self.root = root
+        self.files: list[str] | None = None
+        self.matches: dict[str, list[tuple[str, Path, str]]] = {}
+        self.digests: dict[Path, str] = {}
+
+    def _project(
+        self, pattern: str, files: list[str], digests: dict[Path, str],
+    ) -> list[tuple[str, Path, str]]:
+        if not files:
+            return []
+        prefix = re.split(r"[*?\[]", pattern, maxsplit=1)[0]
+        matcher = path_glob_regex(pattern)
+        result = []
+        for i in range(bisect_left(files, prefix), len(files)):
+            relative = files[i]
+            if not relative.startswith(prefix):
+                break
+            if not matcher.fullmatch(relative):
+                continue
+            physical = (self.root / relative).resolve()
+            if not physical.is_relative_to(self.root) or not physical.is_file():
+                continue
+            if physical not in digests:
+                digests[physical] = sha256_bytes(physical.read_bytes())
+            result.append((relative, physical, digests[physical]))
+        return result
+
+    def _snapshot(self, root: Path, patterns: list[str]) -> dict[str, list[dict[str, str]]]:
+        if root != self.root:
+            raise MatrixError("evidence query root changed")
+        if patterns and self.files is None:
+            self.files = repository_files(self.root)
+        snapshot = {}
+        for pattern in patterns:
+            if pattern not in self.matches:
+                self.matches[pattern] = self._project(pattern, self.files or [], self.digests)
+            snapshot[pattern] = [{"path": relative, "sha256": digest}
+                                 for relative, _, digest in self.matches[pattern]]
+        return snapshot
+
+    def fingerprint(self, graph: EvidenceGraph, case_id: str) -> str:
+        return _case_evidence_fingerprint(graph, case_id, self._snapshot)
+
+    def verify(self) -> None:
+        if not self.matches:
+            return
+        files = repository_files(self.root)
+        digests: dict[Path, str] = {}
+        for pattern, matches in self.matches.items():
+            if self._project(pattern, files, digests) != matches:
+                raise MatrixError(f"evidence dependencies changed during query: {pattern}")
 
 
 def parse_go_events(raw: str) -> dict[str, str]:

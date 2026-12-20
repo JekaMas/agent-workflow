@@ -35,6 +35,11 @@
     "skill": "openspec-apply-change",
     "description": "Implement and repair an OpenSpec change."
   },
+  "swarm": {
+    "skill": "openspec-swarm",
+    "description": "Run a scoped OpenSpec autoresearch or implementation swarm with independent review.",
+    "profile_flag": "swarm_mode"
+  },
   "verify": {
     "skill": "openspec-verify-change",
     "description": "Review OpenSpec conformance and evidence."

@@ -1,0 +1,512 @@
+{
+  "schema_version": 2,
+  "change": "add-opt-in-swarm-delivery",
+  "requirements": [
+    {
+      "id": "SW1",
+      "capability": "portable-workflow",
+      "title": "Opt-in OpenSpec swarm entry points",
+      "fingerprint": "dcfa10ee560c878c421b473f9557602260a87afdb192527fe2dd3d7913428613"
+    },
+    {
+      "id": "SW2",
+      "capability": "adaptive-development-workflow",
+      "title": "Evidence-bound swarm delivery",
+      "fingerprint": "610934769cabcd296afd55a1e3a97d68b67066255a8c8c4d2d16b323e3965989"
+    },
+    {
+      "id": "SW3",
+      "capability": "adaptive-development-workflow",
+      "title": "Observed native swarm usage",
+      "fingerprint": "ead2ddddfb7b6cd07415108b985099be53c7d2a5f7e16393fe4715981825adfb"
+    },
+    {
+      "id": "SW4",
+      "capability": "adaptive-development-workflow",
+      "title": "Static evidence query reuse",
+      "fingerprint": "75e93491e612d346cd5d3385138379cbc603fca826fb140fada12f4ed912d68c"
+    }
+  ],
+  "properties": [
+    {
+      "id": "SW1.P1",
+      "requirement_id": "SW1",
+      "statement": "Render and install without changing the default",
+      "scenarios": [
+        "Rendered opt-in and default routes"
+      ],
+      "owner": "scripts/integration.py / scripts/bootstrap.py",
+      "oracle": "Matched fixtures exercise actual tool outputs and exact state",
+      "source_globs": [
+        "scripts/integration.py",
+        "scripts/integration_templates/**",
+        "scripts/bootstrap.py",
+        "scripts/audit_sources.py",
+        "skills/sdd-swarm/**",
+        "skills/sdd-workflow/SKILL.md",
+        "scripts/test_swarm_integration.py"
+      ]
+    },
+    {
+      "id": "SW2.P1",
+      "requirement_id": "SW2",
+      "statement": "Bind the candidate packet and independent decision",
+      "scenarios": [
+        "Plan and independent candidate review"
+      ],
+      "owner": "scripts/swarm_flow.py",
+      "oracle": "Matched fixtures exercise actual tool outputs and exact state",
+      "source_globs": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py"
+      ]
+    },
+    {
+      "id": "SW3.P1",
+      "requirement_id": "SW3",
+      "statement": "Account for native response identities without guessing",
+      "scenarios": [
+        "Native response replay and missing observation"
+      ],
+      "owner": "scripts/swarm_observations.py",
+      "oracle": "Matched fixtures exercise actual tool outputs and exact state",
+      "source_globs": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py"
+      ]
+    },
+    {
+      "id": "SW4.P1",
+      "requirement_id": "SW4",
+      "statement": "Preserve fingerprints and invalidation during read-only reuse",
+      "scenarios": [
+        "Exact query parity and invalidation"
+      ],
+      "owner": "scripts/requirement_tests.py",
+      "oracle": "Matched fixtures exercise actual tool outputs and exact state",
+      "source_globs": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "SW1.P1.POSITIVE.01",
+      "property_id": "SW1.P1",
+      "polarity": "positive",
+      "scenario": "Rendered opt-in and default routes",
+      "scenario_fingerprint": "39a11d8436cc8c7c7924dc03d7c944523f259e9fed6962992d54c48d2e1e6d8f",
+      "setup": "A default adopted profile and disposable personal Git checkout",
+      "observable": "Both default client adapters resolve the optional shared operation and personal fallback",
+      "red_expectation": "Opt-in produced no operation, or an adapter could not resolve",
+      "green_expectation": "Both clients render and the managed skill resolves in a clean installed fixture",
+      "test_id": "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_opt_in_renders_both_clients",
+      "command_id": "test_swarm_integration",
+      "source_path": "scripts/test_swarm_integration.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/integration.py",
+        "scripts/integration_templates/**",
+        "scripts/bootstrap.py",
+        "scripts/audit_sources.py",
+        "skills/sdd-swarm/**",
+        "skills/sdd-workflow/SKILL.md",
+        "scripts/test_swarm_integration.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+    },
+    {
+      "id": "SW1.P1.NEGATIVE.02",
+      "property_id": "SW1.P1",
+      "polarity": "negative",
+      "scenario": "Rendered opt-in and default routes",
+      "scenario_fingerprint": "39a11d8436cc8c7c7924dc03d7c944523f259e9fed6962992d54c48d2e1e6d8f",
+      "setup": "Default, explicitly disabled, and invalid profiles with an unmanaged skill conflict",
+      "observable": "Default routing unchanged and ambiguous choices refused",
+      "red_expectation": "Ordinary apply changes or an unrelated skill is overwritten",
+      "green_expectation": "Default and explicit true emit the optional operation, explicit false omits it, and unmanaged original bytes survive",
+      "test_id": "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_default_and_invalid_profile_preserve_standard_routes",
+      "command_id": "test_swarm_integration",
+      "source_path": "scripts/test_swarm_integration.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/integration.py",
+        "scripts/integration_templates/**",
+        "scripts/bootstrap.py",
+        "scripts/audit_sources.py",
+        "skills/sdd-swarm/**",
+        "skills/sdd-workflow/SKILL.md",
+        "scripts/test_swarm_integration.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+    },
+    {
+      "id": "SW1.P1.NEGATIVE.03",
+      "property_id": "SW1.P1",
+      "polarity": "negative",
+      "scenario": "Rendered opt-in and default routes",
+      "scenario_fingerprint": "39a11d8436cc8c7c7924dc03d7c944523f259e9fed6962992d54c48d2e1e6d8f",
+      "setup": "An opted-in personal release and a separate tracked revision without the optional skill",
+      "observable": "Preview is read-only and rolling back retires only the optional managed links",
+      "red_expectation": "The older release leaves a dangling discoverable route or loses ordinary workflow",
+      "green_expectation": "The current pointer and both clients reconcile to the older revision",
+      "test_id": "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_personal_rollback_reconciles_optional_skill",
+      "command_id": "test_swarm_integration",
+      "source_path": "scripts/test_swarm_integration.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/integration.py",
+        "scripts/integration_templates/**",
+        "scripts/bootstrap.py",
+        "scripts/audit_sources.py",
+        "skills/sdd-swarm/**",
+        "skills/sdd-workflow/SKILL.md",
+        "scripts/test_swarm_integration.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+    },
+    {
+      "id": "SW2.P1.POSITIVE.01",
+      "property_id": "SW2.P1",
+      "polarity": "positive",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "One exact revision, evidence receipt, manifest and separately attributed reviewer",
+      "observable": "Matching research plan and candidate packet retain actual review outcomes",
+      "red_expectation": "Candidate state or review can be overwritten, or bound review is unavailable",
+      "green_expectation": "Exact packet and independent review are retained without implying release",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_bound_success_and_retained_review_failures",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.02",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "Multiple lanes with canonical ownership paths in the same checkout",
+      "observable": "Write overlap or alias fails before dispatch",
+      "red_expectation": "Coordinated lanes can unintentionally write the same owned path",
+      "green_expectation": "Disjoint shared paths are accepted and overlap is rejected",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_disjoint_shared_worktree_rejects_path_overlaps",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.03",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "A reserve evaluation tied to one candidate packet and a subsequent different attempt",
+      "observable": "A stale input or substituted packet cannot reuse the review",
+      "red_expectation": "One holdout or changed artifact can license a different candidate",
+      "green_expectation": "Frame drift and cross-packet reservation misuse are refused",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.04",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "Rewrite the persisted plan while retaining the manifest unchanged",
+      "observable": "Freeze refuses a changed plan",
+      "red_expectation": "Changing the plan could alter the independent verifier or holdout policy",
+      "green_expectation": "The plan anchor and original manifest preserve policy",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_altered_plan_cannot_change_manifest_policy",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.05",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "Mutate the original manifest after planning",
+      "observable": "Decision retains source drift",
+      "red_expectation": "A changed manifest licenses the same candidate",
+      "green_expectation": "An explicit stale decision retains the changed input",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_original_manifest_drift_is_retained_as_stale",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.06",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "Two lanes claim equivalent names for new paths",
+      "observable": "Portable scope rejects alias pairs",
+      "red_expectation": "Writers can share ownership on case-insensitive or Unicode-normalizing storage",
+      "green_expectation": "Case or Unicode alias claims fail",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_nonexistent_case_and_unicode_aliases_overlap",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW2.P1.NEGATIVE.07",
+      "property_id": "SW2.P1",
+      "polarity": "negative",
+      "scenario": "Plan and independent candidate review",
+      "scenario_fingerprint": "b189c490996f7483c0e9ae41caa20e7b91080101ed247801e862e99e1deb3d72",
+      "setup": "Replace the saved reservation with another candidate packet",
+      "observable": "The original holdout anchor stays bound",
+      "red_expectation": "Replaced marker allows another candidate to claim the held reuse",
+      "green_expectation": "Selection refuses the changed marker and second reservation",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "6ac05f6b83380755da4f6ab0f01b523fb00b4d3f20fc26f52b43c5fb0d553963"
+    },
+    {
+      "id": "SW3.P1.POSITIVE.01",
+      "property_id": "SW3.P1",
+      "polarity": "positive",
+      "scenario": "Native response replay and missing observation",
+      "scenario_fingerprint": "85cfca5dbecd9b7de5c8ef83011ad34d3b6ccb7314db429a2e850052db9d37ee",
+      "setup": "Native response records reused across a fork plus a genuine new response",
+      "observable": "Each observed response contributes usage once and inherited cumulative totals are excluded",
+      "red_expectation": "Fork copies inflate the observed counts",
+      "green_expectation": "Totals match exact recorded unique responses and their cache fields",
+      "test_id": "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_native_response_dedup_and_cumulative_exclusion",
+      "command_id": "test_swarm_observations",
+      "source_path": "scripts/test_swarm_observations.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "11cd4776d02ad3327b0615ae4e4b1e5d15a6586d9374f0ed92f470fb92c8296f"
+    },
+    {
+      "id": "SW3.P1.NEGATIVE.02",
+      "property_id": "SW3.P1",
+      "polarity": "negative",
+      "scenario": "Native response replay and missing observation",
+      "scenario_fingerprint": "85cfca5dbecd9b7de5c8ef83011ad34d3b6ccb7314db429a2e850052db9d37ee",
+      "setup": "A partial stream or mismatched repeated response identity",
+      "observable": "Unknown or conflicting usage remains explicit",
+      "red_expectation": "Missing or conflicting usage is silently represented as observed zero",
+      "green_expectation": "Incomplete scopes remain unmeasured and conflicts fail",
+      "test_id": "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_incomplete_or_unmeasured_streams_are_explicit",
+      "command_id": "test_swarm_observations",
+      "source_path": "scripts/test_swarm_observations.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "11cd4776d02ad3327b0615ae4e4b1e5d15a6586d9374f0ed92f470fb92c8296f"
+    },
+    {
+      "id": "SW4.P1.POSITIVE.01",
+      "property_id": "SW4.P1",
+      "polarity": "positive",
+      "scenario": "Exact query parity and invalidation",
+      "scenario_fingerprint": "cac3390e9b0b329836707f77fd3ab22818654e1dd5c4b3ed0b84af7e437bd2cb",
+      "setup": "Stock graph query with overlapping dependency patterns and a retained receipt",
+      "observable": "One guarded snapshot yields the same fingerprints as uncached stock description",
+      "red_expectation": "Optimization changes fingerprints or omits an input",
+      "green_expectation": "Repeated query cases match uncached fingerprints with expected reuse",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_reuses_inventory_with_exact_fingerprints",
+      "command_id": "test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "f99f60a8ffc138fdfca903ae3083fab6fcfe155efeae5a7ede156e5c5e417c66"
+    },
+    {
+      "id": "SW4.P1.NEGATIVE.02",
+      "property_id": "SW4.P1",
+      "polarity": "negative",
+      "scenario": "Exact query parity and invalidation",
+      "scenario_fingerprint": "cac3390e9b0b329836707f77fd3ab22818654e1dd5c4b3ed0b84af7e437bd2cb",
+      "setup": "A dependency changes during a static read-only query",
+      "observable": "Snapshot does not return stale evidence as reusable",
+      "red_expectation": "An edit, inventory change or path substitution is missed",
+      "green_expectation": "The affected snapshot is refused or recomputed, with no cross-execution cache",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_refuses_changes_before_returning_evidence",
+      "command_id": "test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "state": "implemented",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py",
+        "openspec/changes/add-opt-in-swarm-delivery/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      },
+      "source_sha256": "f99f60a8ffc138fdfca903ae3083fab6fcfe155efeae5a7ede156e5c5e417c66"
+    }
+  ],
+  "commands": [
+    {
+      "id": "test_swarm_integration",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_swarm_integration",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_flow",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_swarm_flow",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_observations",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_swarm_observations",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_requirement_tests",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_requirement_tests",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 180,
+      "authority": "local"
+    }
+  ]
+}

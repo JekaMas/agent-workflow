@@ -10,7 +10,7 @@ owns the qualified command surface.
 
 | Intended change | Owner and procedure |
 |---|---|
-| Install or upgrade the OpenSpec CLI | Separate prerequisite management, using the authorized package-install method. This package qualifies 1.14.3 exactly; inspect the installed version before changing anything. |
+| Install or upgrade the OpenSpec CLI | Separate prerequisite management. The shared runner qualifies exactly 2.4.1 and 1.14.3. Check the project's recorded revision and native tool before updating an existing installation. |
 | Upgrade the consumer's pinned shared workflow and rendered adapters | The reviewed source release and [adoption/update procedure](adoption.md#repository-updates-and-checks). Preserve project references and use the managed or custom path below. |
 | Revise a proposal, delta spec, design or tasks | The consumer's `openspec-update-change` operation, with current native artifact instructions and the existing schema. This edits the selected change's content. |
 

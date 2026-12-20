@@ -24,7 +24,16 @@ def names(profile):
     check=profile.get('check_skill','project-check')
     if check not in ('openspec-check','project-check'):
         raise ValueError('unsupported check skill identity')
-    return {op:check if op=='check' else row['skill'] for op,row in CATALOG.items()}
+    routes = {}
+    for operation, row in CATALOG.items():
+        if option := row.get('profile_flag'):
+            enabled = profile.get(option, True)
+            if type(enabled) is not bool:
+                raise ValueError(f'{option} must be a boolean')
+            if not enabled:
+                continue
+        routes[operation] = check if operation == 'check' else row['skill']
+    return routes
 
 def substitute(text, config):
     for key in DEFAULTS:text=text.replace('{{'+key+'}}',config[key])

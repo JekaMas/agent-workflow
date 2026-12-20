@@ -1,0 +1,204 @@
+{
+  "schema_version": 1,
+  "change": "add-opt-in-swarm-delivery",
+  "scope": {
+    "property_ids": [
+      "SW1.P1",
+      "SW2.P1",
+      "SW3.P1",
+      "SW4.P1"
+    ],
+    "test_ids": [
+      "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_opt_in_renders_both_clients",
+      "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_default_and_invalid_profile_preserve_standard_routes",
+      "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_personal_rollback_reconciles_optional_skill",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_bound_success_and_retained_review_failures",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_disjoint_shared_worktree_rejects_path_overlaps",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_altered_plan_cannot_change_manifest_policy",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_original_manifest_drift_is_retained_as_stale",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_nonexistent_case_and_unicode_aliases_overlap",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_native_response_dedup_and_cumulative_exclusion",
+      "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_incomplete_or_unmeasured_streams_are_explicit",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_reuses_inventory_with_exact_fingerprints",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_refuses_changes_before_returning_evidence"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "sw1-ownership",
+      "question": "Render and install without changing the default?",
+      "property_ids": [
+        "SW1.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_opt_in_renders_both_clients",
+        "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_default_and_invalid_profile_preserve_standard_routes",
+        "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_personal_rollback_reconciles_optional_skill"
+      ],
+      "disposition": "current_change",
+      "rationale": "This is a shared package behavior with a bounded named owner. Consumer product semantics remain local.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "rg and source inspection for scripts/integration.py / scripts/bootstrap.py",
+          "outcome": "Located the canonical artifact owner and its direct test scope.",
+          "results": [
+            {
+              "path": "scripts/integration.py",
+              "classification": "change_candidate",
+              "reason": "Render and install without changing the default"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Render and install without changing the default",
+          "reason": "jbcontext reports the active account is signed in without JetBrains AI access.",
+          "outcome": "Relevant files were verified by direct source reading instead."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Project-correlated index for scripts/integration.py / scripts/bootstrap.py",
+          "reason": "No qualified JetBrains index against this disposable worktree.",
+          "outcome": "No index coverage asserted."
+        }
+      ]
+    },
+    {
+      "id": "sw2-ownership",
+      "question": "Bind the candidate packet and independent decision?",
+      "property_ids": [
+        "SW2.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_bound_success_and_retained_review_failures",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_disjoint_shared_worktree_rejects_path_overlaps",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_altered_plan_cannot_change_manifest_policy",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_original_manifest_drift_is_retained_as_stale",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_nonexistent_case_and_unicode_aliases_overlap",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout"
+      ],
+      "disposition": "current_change",
+      "rationale": "This is a shared package behavior with a bounded named owner. Consumer product semantics remain local.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "rg and source inspection for scripts/swarm_flow.py",
+          "outcome": "Located the canonical artifact owner and its direct test scope.",
+          "results": [
+            {
+              "path": "scripts/swarm_flow.py",
+              "classification": "change_candidate",
+              "reason": "Bind the candidate packet and independent decision"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Bind the candidate packet and independent decision",
+          "reason": "jbcontext reports the active account is signed in without JetBrains AI access.",
+          "outcome": "Relevant files were verified by direct source reading instead."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Project-correlated index for scripts/swarm_flow.py",
+          "reason": "No qualified JetBrains index against this disposable worktree.",
+          "outcome": "No index coverage asserted."
+        }
+      ]
+    },
+    {
+      "id": "sw3-ownership",
+      "question": "Account for native response identities without guessing?",
+      "property_ids": [
+        "SW3.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_native_response_dedup_and_cumulative_exclusion",
+        "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_incomplete_or_unmeasured_streams_are_explicit"
+      ],
+      "disposition": "current_change",
+      "rationale": "This is a shared package behavior with a bounded named owner. Consumer product semantics remain local.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "rg and source inspection for scripts/swarm_observations.py",
+          "outcome": "Located the canonical artifact owner and its direct test scope.",
+          "results": [
+            {
+              "path": "scripts/swarm_observations.py",
+              "classification": "change_candidate",
+              "reason": "Account for native response identities without guessing"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Account for native response identities without guessing",
+          "reason": "jbcontext reports the active account is signed in without JetBrains AI access.",
+          "outcome": "Relevant files were verified by direct source reading instead."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Project-correlated index for scripts/swarm_observations.py",
+          "reason": "No qualified JetBrains index against this disposable worktree.",
+          "outcome": "No index coverage asserted."
+        }
+      ]
+    },
+    {
+      "id": "sw4-ownership",
+      "question": "Preserve fingerprints and invalidation during read-only reuse?",
+      "property_ids": [
+        "SW4.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_reuses_inventory_with_exact_fingerprints",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_static_query_refuses_changes_before_returning_evidence"
+      ],
+      "disposition": "current_change",
+      "rationale": "This is a shared package behavior with a bounded named owner. Consumer product semantics remain local.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "rg and source inspection for scripts/requirement_tests.py",
+          "outcome": "Located the canonical artifact owner and its direct test scope.",
+          "results": [
+            {
+              "path": "scripts/requirement_tests.py",
+              "classification": "change_candidate",
+              "reason": "Preserve fingerprints and invalidation during read-only reuse"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Preserve fingerprints and invalidation during read-only reuse",
+          "reason": "jbcontext reports the active account is signed in without JetBrains AI access.",
+          "outcome": "Relevant files were verified by direct source reading instead."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Project-correlated index for scripts/requirement_tests.py",
+          "reason": "No qualified JetBrains index against this disposable worktree.",
+          "outcome": "No index coverage asserted."
+        }
+      ]
+    }
+  ]
+}

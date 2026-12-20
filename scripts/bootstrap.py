@@ -264,7 +264,17 @@ def personal(source, revision, home, workspace, apply, replace):
     if workspace:
         targets[workspace/'AGENTS.md'] = 'defaults/workspace.md'
     skills = ['sdd-workflow','sdd-maintenance','sdd-go','sdd-rust']
-    links = {home/parent/name:'skills/'+name for parent in ['.agents/skills','.claude/skills'] for name in skills}
+    swarm_skill = 'skills/sdd-swarm'
+    has_swarm = bool(git(source, 'ls-tree', revision, '--', swarm_skill+'/SKILL.md'))
+    if has_swarm:
+        skills.append('sdd-swarm')
+    parents = ['.agents/skills','.claude/skills']
+    links = {home/parent/name:'skills/'+name for parent in parents for name in skills}
+    swarm_links = [home/parent/'sdd-swarm' for parent in parents]
+    retire = [] if has_swarm else [
+        path for path in swarm_links
+        if path.is_symlink() and os.readlink(path) == str(base/'current'/swarm_skill)
+    ]
     for p in targets:
         current = fingerprint(p)
         expected = state.get('targets',{}).get(str(p))
@@ -276,7 +286,10 @@ def personal(source, revision, home, workspace, apply, replace):
         if p.exists() or p.is_symlink():
             if not p.is_symlink() or os.readlink(p) != str(base/'current'/relative):
                 raise ValueError('unmanaged personal skill: '+str(p))
-    print(json.dumps({'mode':'apply' if apply else 'preview','revision':revision,'instructions':[str(p) for p in targets],'skills':[str(p) for p in links],'backup_required':not bool(state)}))
+    summary = {'mode':'apply' if apply else 'preview','revision':revision,'instructions':[str(p) for p in targets],'skills':[str(p) for p in links],'backup_required':not bool(state)}
+    if retire:
+        summary['retired_skills'] = [str(path) for path in retire]
+    print(json.dumps(summary))
     if not apply:
         return
     release = base/'releases'/revision
@@ -294,7 +307,7 @@ def personal(source, revision, home, workspace, apply, replace):
         for path in (release/folder).rglob('*'):
             if path.is_file() and '__pycache__' not in path.parts:
                 git(release,'ls-files','--error-unmatch','--',path.relative_to(release).as_posix())
-    if state.get('revision') == revision and all(state.get('targets',{}).get(str(p)) == fingerprint(p) and p.is_symlink() for p in targets) and all(p.exists() for p in links):
+    if state.get('revision') == revision and not retire and all(state.get('targets',{}).get(str(p)) == fingerprint(p) and p.is_symlink() for p in targets) and all(p.exists() for p in links):
         print('Already installed at selected revision')
         return
     backup = base/'backups'/str(time.time_ns())
@@ -304,12 +317,16 @@ def personal(source, revision, home, workspace, apply, replace):
         if p.exists() or p.is_symlink():
             history['files'][str(p)]={'link':os.readlink(p) if p.is_symlink() else None,'backup':str(backup/str(i))}
             (backup/str(i)).write_bytes(p.read_bytes())
+    if retire:
+        history['retired_skills'] = {str(path): os.readlink(path) for path in retire}
     (backup/'restore.json').write_text(json.dumps(history,indent=2)+'\n')
     pointer=base/'current.next';pointer.symlink_to(release);os.replace(pointer,base/'current')
     for p,relative in {**targets,**links}.items():
         p.parent.mkdir(parents=True,exist_ok=True)
         if p.exists() or p.is_symlink(): p.unlink()
         p.symlink_to(base/'current'/relative)
+    for path in retire:
+        path.unlink()
     merged=dict(state.get('targets',{}));merged.update({str(p):fingerprint(p) for p in targets})
     state={'revision':revision,'targets':merged,'backup':str(backup),'workspace':str(workspace) if workspace else state.get('workspace')}
     state_path.write_text(json.dumps(state,indent=2)+'\n')

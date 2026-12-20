@@ -46,7 +46,7 @@ OpenSpec operation semantics and artifact rules have one owner:
 `scripts/integration_templates/`. `scripts/integration.py` renders both new and
 existing consumers. Never maintain a richer separate set in a product repository.
 `docs/operations.md` owns the operation loading map; project guides supply local
-commands, references and knowledge. Check all 14 paths with
+commands, references and knowledge. Check standard and any opted-in paths with
 `scripts/check_opsx_routes.py --root <consumer>` and run native instruction tests.
 Migration reports stay in the affected consumer's change record as evidence,
 not as another authoritative execution procedure.

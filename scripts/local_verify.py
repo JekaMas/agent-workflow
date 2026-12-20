@@ -23,6 +23,7 @@ except ModuleNotFoundError:  # Direct `python scripts/local_verify.py` route.
 
 
 OPENSPEC_VERSION = "1.14.3"
+SUPPORTED_OPENSPEC_VERSIONS = (OPENSPEC_VERSION, "2.4.1")
 GOLANGCI_VERSION = "2.11.3"
 def workflow_tests() -> int:
     """Run only workflow-mechanics tests, rejecting missing or skipped coverage."""
@@ -372,7 +373,7 @@ def main(argv: list[str] | None = None) -> int:
             report["status"] = version["status"] if version["status"] != "exited" else "tool_version_failed"
         elif args.kind in {'kani', 'verus', 'gobra'} and args.expect_version not in version['stdout'] + version['stderr']:
             report['status'] = 'unsupported_tool_version'
-        elif args.kind == "openspec" and version["stdout"].strip() != OPENSPEC_VERSION:
+        elif args.kind == "openspec" and version["stdout"].strip() not in SUPPORTED_OPENSPEC_VERSIONS:
             report["status"] = "unsupported_tool_version"
         elif args.kind == "go-lint" and not re.search(rf"\b{re.escape(GOLANGCI_VERSION)}\b", version["stdout"]):
             report["status"] = "unsupported_tool_version"

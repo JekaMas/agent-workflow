@@ -13,6 +13,7 @@ import sys
 import tempfile
 import time
 import unittest
+from unittest import mock
 
 from scripts import requirement_tests as evidence
 
@@ -462,6 +463,124 @@ class OwnershipTest(unittest.TestCase):
             "stale",
             graph.describe(selected, [output])["nodes"]["cases"]["R1.P1.MATCH.POS"]["latest_observed_status"],
         )
+
+    def test_static_query_reuses_inventory_with_exact_fingerprints(self) -> None:
+        source = self.root / "src/ownership/evidence.txt"
+        source.parent.mkdir(parents=True)
+        source.write_text("original")
+        (source.parent / "alias.txt").symlink_to(source.name)
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        graph = self.graph()
+        selected = graph.select(all_cases=True)
+        before = {case_id: evidence.case_evidence_fingerprint(graph, case_id)
+                  for case_id in selected["cases"]}
+        original_read = Path.read_bytes
+        content_reads = []
+
+        def observe_content(path):
+            if path == source.resolve():
+                content_reads.append(path)
+            return original_read(path)
+
+        with (mock.patch.object(evidence, "repository_files", wraps=evidence.repository_files) as files,
+              mock.patch.object(Path, "read_bytes", observe_content)):
+            report = graph.describe(selected)
+        self.assertEqual(before, {case_id: row["current_evidence_fingerprint"]
+                                  for case_id, row in report["nodes"]["cases"].items()})
+        self.assertEqual(2, files.call_count)
+        self.assertEqual(2, len(content_reads))
+
+        source.write_text("a later query must read this")
+        report = graph.describe(selected)
+        after = {case_id: row["current_evidence_fingerprint"] for case_id, row in report["nodes"]["cases"].items()}
+        self.assertNotEqual(before, after)
+        self.assertEqual({case_id: evidence.case_evidence_fingerprint(graph, case_id)
+                          for case_id in selected["cases"]}, after)
+
+    def test_static_query_refuses_changes_before_returning_evidence(self) -> None:
+        folder = self.root / "src/ownership"
+        folder.mkdir(parents=True)
+        original, tracked = folder / "a.txt", folder / "tracked.txt"
+        original.write_bytes(b"right")
+        tracked.write_bytes(b"tracked")
+        for name in ("target-1.txt", "target-2.txt"):
+            (folder / name).write_bytes(b"same target bytes")
+        alias = folder / "alias.txt"
+        alias.symlink_to("target-1.txt")
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        subprocess.run(["git", "-C", str(self.root), "add", "src"], check=True)
+        graph = self.graph()
+        selected = graph.select(all_cases=True)
+        inventory = evidence.repository_files
+
+        def mutate_bytes_without_mtime_change():
+            stamp = original.stat()
+            original.write_bytes(b"wrong")
+            os.utime(original, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+
+        def retarget_to_equal_content():
+            alias.unlink()
+            alias.symlink_to("target-2.txt")
+
+        for change in (mutate_bytes_without_mtime_change,
+                       lambda: (folder / "untracked.txt").write_bytes(b"new"),
+                       tracked.unlink, retarget_to_equal_content):
+            with self.subTest(change=change):
+                scans = 0
+
+                def inventory_during_change(root):
+                    nonlocal scans
+                    scans += 1
+                    if scans == 2:
+                        change()
+                    return inventory(root)
+
+                with mock.patch.object(evidence, "repository_files", side_effect=inventory_during_change):
+                    with self.assertRaisesRegex(evidence.MatrixError, "dependencies changed during query"):
+                        graph.describe(selected)
+                self.assertEqual(2, scans)
+
+    def test_consumer_snapshot_retains_its_own_scope(self) -> None:
+        graph = self.graph()
+        selected = graph.select(all_cases=True)
+        custom_path = self.root / "ignored-consumer-input"
+        custom_path.write_text("retained external artifact")
+
+        def consumer_snapshot(root, patterns):
+            return {pattern: [{"path": custom_path.name, "sha256": evidence.sha256_bytes(custom_path.read_bytes())}]
+                    for pattern in patterns}
+
+        with (mock.patch.object(evidence, "dependency_snapshot", side_effect=consumer_snapshot),
+              mock.patch.object(evidence, "repository_files", side_effect=AssertionError("stock inventory invoked"))):
+            expected = {case_id: evidence.case_evidence_fingerprint(graph, case_id)
+                        for case_id in selected["cases"]}
+            report = graph.describe(selected)
+        self.assertEqual(expected, {case_id: row["current_evidence_fingerprint"]
+                                    for case_id, row in report["nodes"]["cases"].items()})
+
+    def test_execution_fingerprints_read_after_test_command(self) -> None:
+        source = self.root / "tests/ownership_test.py"
+        source.write_text(source.read_text().replace(
+            "    def test_match_positive(self):",
+            "    def test_match_positive(self):\n"
+            "        from pathlib import Path\n"
+            "        Path('src/ownership/state.txt').write_text('after')",
+        ))
+        for case in self.manifest["cases"]:
+            case["source_sha256"] = evidence.sha256_bytes(source.read_bytes())
+        self.write_manifest()
+        produced = self.root / "src/ownership/state.txt"
+        produced.parent.mkdir(parents=True)
+        produced.write_text("before")
+        graph = self.graph()
+        identity = "R1.P1.MATCH.POS"
+        selected = graph.select(case_ids=[identity])
+        before = graph.describe(selected)["nodes"]["cases"][identity]["current_evidence_fingerprint"]
+        results = evidence.run_selection(graph, selected, self.root / "changed-by-execution.json")
+        self.assertEqual("after", produced.read_text())
+        actual = results["cases"][identity]["evidence_fingerprint"]
+        self.assertNotEqual(before, actual)
+        self.assertEqual(evidence.case_evidence_fingerprint(graph, identity), actual)
 
     def test_delta_parser_ignores_removed_renamed_and_fenced_examples(self) -> None:
         spec = self.change_root / "specs" / "ownership" / "spec.md"

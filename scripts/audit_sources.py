@@ -44,7 +44,7 @@ if __name__=='__main__':
     a=p.parse_args();paths=a.path
     if a.personal:
         paths += [a.home/'.codex/AGENTS.md',a.home/'.claude/CLAUDE.md']
-        paths += [a.home/folder/name for folder in ['.agents/skills','.claude/skills'] for name in ['sdd-workflow','sdd-maintenance','sdd-go','sdd-rust']]
+        paths += [a.home/folder/name for folder in ['.agents/skills','.claude/skills'] for name in ['sdd-workflow','sdd-maintenance','sdd-go','sdd-rust','sdd-swarm']]
     if a.workspace: paths.append(a.workspace/'AGENTS.md')
     if not paths: p.error('select --path, --personal or --workspace')
     result=audit(paths);print(json.dumps(result,indent=2));raise SystemExit(bool(result['errors']))

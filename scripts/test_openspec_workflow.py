@@ -108,7 +108,7 @@ class OpenSpecWorkflowIntegrationTest(unittest.TestCase):
     def setUpClass(cls) -> None:
         configured = os.environ.get("OPENSPEC_BIN") or shutil.which("openspec")
         if not configured:
-            raise RuntimeError("OpenSpec 1.14.3 is required; integration checks were not run")
+            raise RuntimeError("A supported OpenSpec executable is required for integration checks")
         cls.tool = str(Path(configured).absolute())
         if not Path(cls.tool).is_file():
             raise RuntimeError(f"OpenSpec executable is unavailable: {cls.tool}")

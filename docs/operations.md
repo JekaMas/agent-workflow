@@ -26,6 +26,7 @@ and retain full outputs outside conversational context when useful.
 | new / propose / continue / ff | Local workflow **Start/resume**; shared delivery **Start and plan**; selected native artifact instructions | Shared verification **Challenge the specification**, **Plan from requirements**, **Property and test-set matching** for consequential planning |
 | update | Selected affected artifacts; shared delivery **Execute and adapt** | Evidence contracts and decisions invalidated by the update |
 | apply / repair | Native apply context files; shared delivery **Execute and adapt**; matching language/owner procedures; affected `verification.json` closure | Decisive feedback, failure diagnosis, relevant verification commands |
+| swarm | [Swarm delivery](swarm-delivery.md); native context for the selected change; explicitly authorized role lanes | Actual research comparators, candidate packets, and the normal independent verification and delivery gates |
 | verify | Actual diff/results and acceptance; validated and executed affected `verification.json` closure; shared verification **Inspect, repair and revalidate**, **Completion and handoff** | Oracle qualification, coverage or overlap sections when needed; final verification runs the complete graph |
 | sync / archive / bulk-archive | Selected status paths and native instructions; shared delivery **Review and finish** | Main-spec merge/selection and unresolved acceptance evidence |
 | explore / onboard | Requested question or next walkthrough operation; behavioral explore also loads the selected verification/discovery scope | Its actual uncertainty or language/domain boundary |
@@ -50,6 +51,7 @@ to satisfy the outcome and report missing evidence.
 | propose | openspec-propose | new plus artifact instructions; complete proposal package |
 | update | openspec-update-change | status/instructions as needed; revise affected artifacts |
 | apply | openspec-apply-change | instructions apply; implement, inspect and repair |
+| swarm | openspec-swarm | opt-in research or implementation lanes with ordinary apply and independent review |
 | verify | openspec-verify-change | actual source/results versus artifacts; focused inspection |
 | sync | openspec-sync-specs | inspect and merge deltas into main specs, validate |
 | archive | openspec-archive-change | instructions archive then authorized native archive |

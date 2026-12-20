@@ -1,6 +1,8 @@
 # Native OpenSpec use
 
-These commands are qualified against the installed 1.14.3 spec-driven setup. Inspect the installed version and emitted guidance on upgrades; do not reinstall merely to follow a task.
+These commands are qualified on OpenSpec 2.4.1 and 1.14.3 for spec-driven
+projects. Prefer 2.4.1 when updating the prerequisite. Inspect the installed
+version and emitted guidance before changing an existing consumer.
 
 For existing consumer maintenance, use [updating specifications](updating-specs.md)
 to distinguish CLI upgrades, workflow-pin updates and spec-content edits.
@@ -50,9 +52,9 @@ For sync/archive use the shared operation procedures and strict resulting-spec v
 
 ## Upgrading from 1.13.1
 
-OpenSpec 1.14.3 is the exact shared runner pin. Upgrade the CLI separately from
-the reviewed shared-source and consumer-pin rollout. Run native fixtures on that
-version; do not widen the gate to an untested version range. The historical
+The shared runner accepts exactly OpenSpec 2.4.1 and 1.14.3. Upgrade the CLI
+separately from shared-source and consumer-pin migration. Projects pinned to
+older shared sources can continue selecting their documented CLI. The historical
 1.13.1 extraction receipts in validation.md keep their original proof boundary.
 
 Descriptions over 500 characters produce warnings in `ADDED` delta requirements
@@ -77,4 +79,5 @@ custom generated adapters; update their pinned source and renderer through the
 reviewed adoption path.
 
 Release references: [1.14.2](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.2)
-and [1.14.3](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.3).
+, [1.14.3](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.3),
+and [2.4.1](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.1).

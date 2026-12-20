@@ -12,6 +12,10 @@ personal release's runner with another project pin. In an adopted project read
 In other configured projects follow their declared workflow. Missing dependencies
 are reported, not silently replaced by a different checkout.
 
+For explicitly selected swarm work, use the project-pinned swarm route when
+available or the separate [sdd-swarm skill](../sdd-swarm/SKILL.md). The project
+continues to own its native OpenSpec workflow, evidence, and authority.
+
 For an unconfigured repository, use this package's `docs/adoption.md` only when
 workflow setup is requested or needed within the authorized task. For a user-requested new repository, include standard adoption in authorized
 project setup; existing repositories keep their conventions unless adoption is
