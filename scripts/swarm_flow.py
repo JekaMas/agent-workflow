@@ -358,6 +358,7 @@ def decide(run_dir, path, review_path):
     verdict = review["verdict"]
     if verdict not in ("PASS", "FAIL", "BLOCKED"):
         raise FlowError("Use an explicit PASS, FAIL, or BLOCKED")
+    holdout_refs = []
     if verdict == "PASS" and data["final_holdout"]:
         marker = run_dir / "holdout-reservation.json"
         if not marker.is_file():
@@ -366,11 +367,47 @@ def decide(run_dir, path, review_path):
         require_anchor(run_dir, "holdout", marker_ref, reserved)
         if reserved["plan"] != plan_ref or reserved["packet"] != packet_ref:
             raise FlowError("The final holdout must be reserved for this exact packet")
-    changed = stale_inputs(data, plan_ref, packet) + unchanged([plan_ref, packet_ref, source, receipt])
+        evaluation = review.get("holdout_evaluation")
+        if (not isinstance(evaluation, dict) or evaluation.get("packet_sha256") != packet_ref["sha256"]
+                or evaluation.get("reservation_sha256") != marker_ref["sha256"]):
+            raise FlowError("A holdout PASS requires an evaluation of this packet and reservation")
+        for name in ("evaluator", "result"):
+            declared = evaluation[name]
+            observed = evidence_ref(Path(data["root"]), declared["path"])
+            if observed["sha256"] != declared["sha256"]:
+                raise FlowError(f"The holdout {name} does not match its declared digest")
+            holdout_refs.append(observed)
+        evaluator = holdout_refs[0]
+        if not any(item["resolved_path"] == evaluator["resolved_path"] and item["sha256"] == evaluator["sha256"]
+                   for item in data["frame"]["files"]):
+            raise FlowError("The holdout evaluator must be bound in the original comparison frame")
+        try:
+            held_result, result_ref = read_bound(Path(holdout_refs[1]["path"]))
+        except json.JSONDecodeError as error:
+            raise FlowError("The holdout result itself must bind this packet, reservation and evaluator") from error
+        if result_ref != holdout_refs[1]:
+            raise FlowError("The holdout result changed while it was read")
+        if (held_result.get("packet_sha256") != packet_ref["sha256"]
+                or held_result.get("reservation_sha256") != marker_ref["sha256"]
+                or held_result.get("evaluator_sha256") != holdout_refs[0]["sha256"]):
+            raise FlowError("The holdout result itself must bind this packet, reservation and evaluator")
+        declared = held_result["observations"]
+        actual = evidence_ref(Path(data["root"]), declared["path"])
+        if actual["sha256"] != declared["sha256"]:
+            raise FlowError("Holdout observations do not match their declared digest")
+        previous = [*data["frame"]["files"], *packet["evidence"], *holdout_refs]
+        if any(actual["sha256"] == earlier["sha256"] or actual["resolved_path"] == earlier["resolved_path"]
+               for earlier in previous):
+            raise FlowError("Holdout observations must be separate from previously bound evidence")
+        holdout_refs.append(actual)
+        holdout_refs.append(marker_ref)
+    changed = stale_inputs(data, plan_ref, packet) + unchanged([plan_ref, packet_ref, source, receipt, *holdout_refs])
     status = "stale" if changed else {"PASS": "review_bound", "FAIL": "rejected", "BLOCKED": "blocked"}[verdict]
     result = {"packet": packet_ref, "review": source, "receipt": receipt, "verdict": verdict,
               "status": status, "stale_inputs": changed, "authorization_created": False,
               "boundary": "Mechanically bound review. Authenticate the verifier via its actual role or channel."}
+    if holdout_refs:
+        result["holdout_evidence"] = holdout_refs
     key = sha256(json.dumps(result, sort_keys=True).encode()).hexdigest()
     return record(run_dir / f"decision-{key}.json", result) | result
 

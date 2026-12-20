@@ -89,12 +89,14 @@ Run from the consumer root; select a new output directory for each run:
   status. Unloaded evidence reports `not_loaded`, and dependency/spec/source drift
   reports `stale`. `scripts/evidence_graph_check.py ... query|run <selector>`
   forwards the selector and returns the shared executor's record.
-- `ready <change>`: run the structural command with `--require-tasks-complete`,
-  then `requirement_tests.py ... run --all --require-clean --output <new-result>`.
+- `ready <change>`: run native strict and delivered guidance with
+  `--require-tasks-complete`, verify discovery, then execute
+  `requirement_tests.py ... run --all --require-clean`.
   Unknown or dirty Git provenance, a selected case with a substitution gap and
   either command failure keeps readiness non-passing.
-  `scripts/evidence_graph_check.py ... ready` runs that execution and writes its
-  own unique record under the consumer's evidence directory.
+  `scripts/evidence_graph_check.py ... ready` runs that sequence and writes
+  native and graph observations under a unique consumer evidence directory.
+  Direct graph invocation remains available for scoped diagnosis.
 - Language/assurance: inspect project commands and actual tool configuration first;
   the shared runner's pinned lint version is optional. Use the project's supported
   native route if it differs, retain its output and do not mislabel an unsupported

@@ -211,6 +211,127 @@ class OwnershipTest(unittest.TestCase):
         with self.assertRaisesRegex(evidence.MatrixError, "stale test source fingerprint"):
             self.graph()
 
+    def test_inspect_bindings_reports_stale_and_vanished_edges_together(self) -> None:
+        source = self.root / "tests" / "ownership_test.py"
+        baseline = evidence.inspect_bindings(self.root, self.change)
+        self.assertEqual("passed", baseline["status"])
+        self.assertEqual(4, baseline["counts"]["implemented"])
+        source.write_text(
+            source.read_text().replace("def test_match_positive", "def renamed_match_positive")
+            + "\n\nclass DifferentTest:\n    def test_match_positive(self):\n        pass\n"
+        )
+        cases = self.manifest["cases"]
+        cases[1]["source_path"] = "tests/deleted.py"
+        cases[2]["source_projection_sha256"] = "0" * 64
+        cases[3]["state"] = "planned"
+        self.write_manifest()
+
+        # The stock validator stops at the first stale edge. The normal census
+        # entry point must still list all independent issues without rewriting it.
+        manifest_path = self.change_root / "verification.json"
+        manifest_before = manifest_path.read_bytes()
+        result = subprocess.run(
+            [sys.executable, "-B", evidence.__file__, "--root", str(self.root),
+             "--change", self.change, "inspect-bindings"],
+            capture_output=True, text=True, check=False,
+        )
+        self.assertEqual(1, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual({"implemented": 3, "planned": 1, "blocked": 0, "invalid": 0}, report["counts"])
+        self.assertEqual(3, report["issue_cases"])
+        self.assertEqual(
+            ["stale_source_fingerprint", "missing_test_identity"],
+            report["cases"]["R1.P1.MATCH.POS"]["issues"],
+        )
+        self.assertEqual(["missing_source"], report["cases"]["R1.P1.MATCH.NEG"]["issues"])
+        custom = report["cases"]["R1.P1.DIFFERENT.POS"]
+        self.assertEqual(["requires_project_projection"], custom["issues"])
+        self.assertNotIn("observed_source_sha256", custom)
+        self.assertEqual([], report["cases"]["R1.P1.DIFFERENT.NEG"]["issues"])
+        self.assertEqual(manifest_before, manifest_path.read_bytes())
+
+    def test_inspect_bindings_reads_each_source_once_and_rejects_external_paths(self) -> None:
+        source = self.root / "tests" / "ownership_test.py"
+        actual_read = Path.read_bytes
+        source_reads = []
+
+        def observe_read(path):
+            source_reads.append(path)
+            return actual_read(path)
+
+        external = tempfile.TemporaryDirectory(prefix="external-test-source-")
+        self.addCleanup(external.cleanup)
+        outside = Path(external.name) / source.name
+        outside.write_bytes(source.read_bytes())
+        alias = self.root / "tests" / "alias.py"
+        alias.symlink_to(outside)
+        self.manifest["cases"][0]["source_path"] = "tests/alias.py"
+        self.write_manifest()
+        with mock.patch.object(Path, "read_bytes", observe_read):
+            report = evidence.inspect_bindings(self.root, self.change)
+        self.assertEqual(["invalid_source_path"], report["cases"]["R1.P1.MATCH.POS"]["issues"])
+        self.assertEqual([source.resolve()], source_reads)
+        self.assertEqual("issues", report["status"])
+
+    def test_graph_does_not_accept_a_same_named_method_in_another_class(self) -> None:
+        source = self.root / "tests" / "ownership_test.py"
+        source.write_text(source.read_text().replace("class OwnershipTest(", "class DifferentTest("))
+        for case in self.manifest["cases"]:
+            case["source_sha256"] = evidence.sha256_bytes(source.read_bytes())
+        self.write_manifest()
+        with self.assertRaisesRegex(evidence.MatrixError, "does not own exact test identity"):
+            self.graph()
+
+    def test_bindings_reject_same_basename_in_a_different_package(self) -> None:
+        original = self.root / "tests" / "ownership_test.py"
+        sibling = self.root / "tests" / "left" / original.name
+        sibling.parent.mkdir()
+        sibling.write_bytes(original.read_bytes())
+        self.manifest["cases"][0].update(
+            source_path="tests/left/ownership_test.py",
+            test_id="unittest::tests.right.ownership_test.OwnershipTest.test_match_positive",
+        )
+        self.write_manifest()
+        identity = self.manifest["cases"][0]["id"]
+        report = evidence.inspect_bindings(self.root, self.change)
+        self.assertEqual(["missing_test_identity"], report["cases"][identity]["issues"])
+        with self.assertRaisesRegex(evidence.MatrixError, "does not own exact test identity"):
+            self.graph()
+        self.manifest["cases"][0]["test_id"] = (
+            "unittest::tests.left.ownership_test.OwnershipTest.test_match_positive"
+        )
+        self.write_manifest()
+        self.assertEqual([], evidence.inspect_bindings(self.root, self.change)["cases"][identity]["issues"])
+        self.assertIn(identity, self.graph().cases)
+
+    def test_bindings_reject_pythonpath_shadowing_without_importing_tests(self) -> None:
+        original = self.root / "tests" / "ownership_test.py"
+        content = b"raise RuntimeError('source must never be imported by the audit')\n" + original.read_bytes()
+        shadow = self.root / "test_same.py"
+        source = self.root / "src" / "test_same.py"
+        source.parent.mkdir()
+        source.write_bytes(content)
+        shadow.write_bytes(content)
+        self.manifest["commands"][0]["env"] = {"PYTHONPATH": "src"}
+        case = self.manifest["cases"][0]
+        case.update(
+            source_path="src/test_same.py", source_sha256=evidence.sha256_bytes(content),
+            test_id="unittest::test_same.OwnershipTest.test_match_positive",
+        )
+        self.write_manifest()
+        with self.assertRaisesRegex(evidence.MatrixError, "does not own exact test identity"):
+            self.graph()
+        report = evidence.inspect_bindings(self.root, self.change)
+        self.assertEqual(["missing_test_identity"], report["cases"][case["id"]]["issues"])
+
+        shadow.unlink()
+        self.assertIn(case["id"], self.graph().cases)
+        package = self.root / "test_same" / "__init__.py"
+        package.parent.mkdir()
+        package.write_bytes(content)
+        with self.assertRaisesRegex(evidence.MatrixError, "does not own exact test identity"):
+            self.graph()
+
     def test_duplicate_case_and_command_definitions_fail(self) -> None:
         duplicate_case = copy.deepcopy(self.manifest["cases"][0])
         duplicate_case["id"] = "R1.P1.MATCH.POS.DUP"

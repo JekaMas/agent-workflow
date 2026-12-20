@@ -1,0 +1,333 @@
+{
+  "schema_version": 1,
+  "change": "harden-evidence-review",
+  "scope": {
+    "property_ids": [
+      "G1.P1",
+      "G2.P2",
+      "G3.P3",
+      "G3.P4",
+      "G4.P5",
+      "G4.P6",
+      "G5.P7"
+    ],
+    "test_ids": [
+      "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_readiness_requires_native_and_discovery_before_graph_execution",
+      "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_manifest_without_discovery_cannot_pass_validation_or_readiness",
+      "unittest::scripts.test_bootstrap.BootstrapTests.test_reviewed_managed_upgrade_preserves_project_profile_guide_and_tasks",
+      "unittest::scripts.test_bootstrap.BootstrapTests.test_managed_review_refuses_stale_or_unrelated_changes_before_writes",
+      "unittest::scripts.test_bootstrap.BootstrapTests.test_ordinary_update_preserves_private_restoration_and_refuses_changed_pin",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reports_stale_and_vanished_edges_together",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reads_each_source_once_and_rejects_external_paths",
+      "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_unittest_reparse_reuses_exact_capture_without_execution",
+      "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_incomplete_headers_do_not_own_following_results",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_classification_keeps_unknown_and_abstention_in_their_denominators",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_missing_case_or_substituted_frame_cannot_claim_a_delta",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_runtime_requires_matching_output_and_terminal_scope",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_deduplicate_shared_responses_without_inherited_settings",
+      "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_are_partial_without_complete_terminal_evidence",
+      "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_unqualified_context_and_terminal_never_cross_an_ambiguous_turn"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "owner-1",
+      "question": "Which owner exercises readiness composes native and evidence gates?",
+      "property_ids": [
+        "G1.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_readiness_requires_native_and_discovery_before_graph_execution",
+        "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_manifest_without_discovery_cannot_pass_validation_or_readiness"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/evidence_graph_check.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/evidence_graph_check.py",
+              "classification": "change_candidate",
+              "reason": "Readiness composes native and evidence gates"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Readiness composes native and evidence gates",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Readiness composes native and evidence gates",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-2",
+      "question": "Which owner exercises reviewed managed upgrade preserves project-owned routing?",
+      "property_ids": [
+        "G2.P2"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_bootstrap.BootstrapTests.test_reviewed_managed_upgrade_preserves_project_profile_guide_and_tasks",
+        "unittest::scripts.test_bootstrap.BootstrapTests.test_managed_review_refuses_stale_or_unrelated_changes_before_writes",
+        "unittest::scripts.test_bootstrap.BootstrapTests.test_ordinary_update_preserves_private_restoration_and_refuses_changed_pin"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/bootstrap.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/bootstrap.py",
+              "classification": "change_candidate",
+              "reason": "Reviewed managed upgrade preserves project-owned routing"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Reviewed managed upgrade preserves project-owned routing",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Reviewed managed upgrade preserves project-owned routing",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-3",
+      "question": "Which owner exercises assertion bindings and test outcomes retain exact ownership?",
+      "property_ids": [
+        "G3.P3"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reports_stale_and_vanished_edges_together",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reads_each_source_once_and_rejects_external_paths"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/requirement_tests.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/requirement_tests.py",
+              "classification": "change_candidate",
+              "reason": "Assertion bindings and test outcomes retain exact ownership"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Assertion bindings and test outcomes retain exact ownership",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Assertion bindings and test outcomes retain exact ownership",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-4",
+      "question": "Which owner exercises assertion bindings and test outcomes retain exact ownership?",
+      "property_ids": [
+        "G3.P4"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_unittest_reparse_reuses_exact_capture_without_execution",
+        "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_incomplete_headers_do_not_own_following_results"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/requirement_tests.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/requirement_tests.py",
+              "classification": "change_candidate",
+              "reason": "Assertion bindings and test outcomes retain exact ownership"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Assertion bindings and test outcomes retain exact ownership",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Assertion bindings and test outcomes retain exact ownership",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-5",
+      "question": "Which owner exercises empirical comparisons retain scope and held evidence?",
+      "property_ids": [
+        "G4.P5"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_classification_keeps_unknown_and_abstention_in_their_denominators",
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_missing_case_or_substituted_frame_cannot_claim_a_delta",
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_runtime_requires_matching_output_and_terminal_scope"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/comparison_receipt.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/comparison_receipt.py",
+              "classification": "change_candidate",
+              "reason": "Empirical comparisons retain scope and held evidence"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Empirical comparisons retain scope and held evidence",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Empirical comparisons retain scope and held evidence",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-6",
+      "question": "Which owner exercises empirical comparisons retain scope and held evidence?",
+      "property_ids": [
+        "G4.P6"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/swarm_flow.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/swarm_flow.py",
+              "classification": "change_candidate",
+              "reason": "Empirical comparisons retain scope and held evidence"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Empirical comparisons retain scope and held evidence",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Empirical comparisons retain scope and held evidence",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    },
+    {
+      "id": "owner-7",
+      "question": "Which owner exercises native usage supports exact selected turns?",
+      "property_ids": [
+        "G5.P7"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_deduplicate_shared_responses_without_inherited_settings",
+        "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_are_partial_without_complete_terminal_evidence",
+        "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_unqualified_context_and_terminal_never_cross_an_ambiguous_turn"
+      ],
+      "disposition": "current_change",
+      "rationale": "Current canonical owner and scoped positive/negative assertions",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Search current shared runner and tests for scripts/swarm_observations.py",
+          "outcome": "Verified source and named case",
+          "results": [
+            {
+              "path": "scripts/swarm_observations.py",
+              "classification": "change_candidate",
+              "reason": "Native usage supports exact selected turns"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Native usage supports exact selected turns",
+          "reason": "No qualified JetBrains AI entitlement for this execution",
+          "outcome": "Direct source inspection used instead"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Native usage supports exact selected turns",
+          "reason": "No qualified project index for the isolated candidate",
+          "outcome": "No index coverage asserted"
+        }
+      ]
+    }
+  ]
+}

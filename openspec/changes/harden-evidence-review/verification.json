@@ -1,0 +1,679 @@
+{
+  "schema_version": 2,
+  "change": "harden-evidence-review",
+  "requirements": [
+    {
+      "id": "G1",
+      "capability": "portable-workflow",
+      "title": "Readiness composes native and evidence gates",
+      "fingerprint": "2876485524a6745615d0c7c275b97f54beeace4c78ebf2235c3dfbdc91b12d02"
+    },
+    {
+      "id": "G2",
+      "capability": "portable-workflow",
+      "title": "Reviewed managed upgrade preserves project-owned routing",
+      "fingerprint": "91938ae2c6b689d658dfecdf06270bf6981525599c44e1950435d0cdb8729483"
+    },
+    {
+      "id": "G3",
+      "capability": "adaptive-development-workflow",
+      "title": "Assertion bindings and test outcomes retain exact ownership",
+      "fingerprint": "14550906456b4d8e919edb66971119b3a9c6404d71d95aa1d546f89f740a198d"
+    },
+    {
+      "id": "G4",
+      "capability": "adaptive-development-workflow",
+      "title": "Empirical comparisons retain scope and held evidence",
+      "fingerprint": "b7e26a14f89745ae4a5d47addafa16b9159e3046715cccefa8e68eec564fd478"
+    },
+    {
+      "id": "G5",
+      "capability": "adaptive-development-workflow",
+      "title": "Native usage supports exact selected turns",
+      "fingerprint": "0385f2b548dd90f800801f6397f826de11c68dd4d0dee53e628afee27f154372"
+    }
+  ],
+  "properties": [
+    {
+      "id": "G1.P1",
+      "requirement_id": "G1",
+      "statement": "Readiness composes native and evidence gates",
+      "scenarios": [
+        "Incomplete workflow inputs stop readiness"
+      ],
+      "owner": "scripts/evidence_graph_check.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/evidence_graph_check.py",
+        "scripts/test_evidence_graph_check.py"
+      ]
+    },
+    {
+      "id": "G2.P2",
+      "requirement_id": "G2",
+      "statement": "Reviewed managed upgrade preserves project-owned routing",
+      "scenarios": [
+        "Existing local workflow files can be explicitly retained"
+      ],
+      "owner": "scripts/bootstrap.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/bootstrap.py",
+        "scripts/test_bootstrap.py"
+      ]
+    },
+    {
+      "id": "G3.P3",
+      "requirement_id": "G3",
+      "statement": "Assertion bindings and test outcomes retain exact ownership",
+      "scenarios": [
+        "Source and event faults stay visible"
+      ],
+      "owner": "scripts/requirement_tests.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py"
+      ]
+    },
+    {
+      "id": "G3.P4",
+      "requirement_id": "G3",
+      "statement": "Assertion bindings and test outcomes retain exact ownership",
+      "scenarios": [
+        "Source and event faults stay visible"
+      ],
+      "owner": "scripts/requirement_tests.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/requirement_tests.py",
+        "scripts/test_unittest_observation.py"
+      ]
+    },
+    {
+      "id": "G4.P5",
+      "requirement_id": "G4",
+      "statement": "Empirical comparisons retain scope and held evidence",
+      "scenarios": [
+        "A comparison does not conflate different observations"
+      ],
+      "owner": "scripts/comparison_receipt.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py"
+      ]
+    },
+    {
+      "id": "G4.P6",
+      "requirement_id": "G4",
+      "statement": "Empirical comparisons retain scope and held evidence",
+      "scenarios": [
+        "A comparison does not conflate different observations"
+      ],
+      "owner": "scripts/swarm_flow.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py"
+      ]
+    },
+    {
+      "id": "G5.P7",
+      "requirement_id": "G5",
+      "statement": "Native usage supports exact selected turns",
+      "scenarios": [
+        "A fork contains inherited and active use"
+      ],
+      "owner": "scripts/swarm_observations.py",
+      "oracle": "Recorded exact accepted and refused native entry behavior",
+      "source_globs": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "G1.P1.POSITIVE.01",
+      "property_id": "G1.P1",
+      "polarity": "positive",
+      "scenario": "Incomplete workflow inputs stop readiness",
+      "scenario_fingerprint": "96752b4a8578bfaa0cbde67dd230f4af447eb5d0b3173be67736386a5e5f81ef",
+      "test_id": "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_readiness_requires_native_and_discovery_before_graph_execution",
+      "command_id": "test_evidence_graph_check",
+      "source_path": "scripts/test_evidence_graph_check.py",
+      "setup": "readiness requires native and discovery before graph execution",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "6556e6ee2d8c93e1b1992fde26c6b478b61fb8588eab833581ab883aad1597fc",
+      "invalidation_dependencies": [
+        "scripts/evidence_graph_check.py",
+        "scripts/test_evidence_graph_check.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "child process command transport",
+        "allowed_proof": "wrapper ordering and short-circuit behavior",
+        "forbidden_claims": [
+          "native CLI validity or actual graph execution"
+        ]
+      }
+    },
+    {
+      "id": "G1.P1.NEGATIVE.01",
+      "property_id": "G1.P1",
+      "polarity": "negative",
+      "scenario": "Incomplete workflow inputs stop readiness",
+      "scenario_fingerprint": "96752b4a8578bfaa0cbde67dd230f4af447eb5d0b3173be67736386a5e5f81ef",
+      "test_id": "unittest::scripts.test_evidence_graph_check.EvidenceGraphCheckTest.test_manifest_without_discovery_cannot_pass_validation_or_readiness",
+      "command_id": "test_evidence_graph_check",
+      "source_path": "scripts/test_evidence_graph_check.py",
+      "setup": "manifest without discovery cannot pass validation or readiness",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "6556e6ee2d8c93e1b1992fde26c6b478b61fb8588eab833581ab883aad1597fc",
+      "invalidation_dependencies": [
+        "scripts/evidence_graph_check.py",
+        "scripts/test_evidence_graph_check.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G2.P2.POSITIVE.01",
+      "property_id": "G2.P2",
+      "polarity": "positive",
+      "scenario": "Existing local workflow files can be explicitly retained",
+      "scenario_fingerprint": "b1c79f63f3989ab75e0655d1727328914e36297c317d67305fba4fefdb61f271",
+      "test_id": "unittest::scripts.test_bootstrap.BootstrapTests.test_reviewed_managed_upgrade_preserves_project_profile_guide_and_tasks",
+      "command_id": "test_bootstrap",
+      "source_path": "scripts/test_bootstrap.py",
+      "setup": "reviewed managed upgrade preserves project profile guide and tasks",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb",
+      "invalidation_dependencies": [
+        "scripts/bootstrap.py",
+        "scripts/test_bootstrap.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G2.P2.NEGATIVE.01",
+      "property_id": "G2.P2",
+      "polarity": "negative",
+      "scenario": "Existing local workflow files can be explicitly retained",
+      "scenario_fingerprint": "b1c79f63f3989ab75e0655d1727328914e36297c317d67305fba4fefdb61f271",
+      "test_id": "unittest::scripts.test_bootstrap.BootstrapTests.test_managed_review_refuses_stale_or_unrelated_changes_before_writes",
+      "command_id": "test_bootstrap",
+      "source_path": "scripts/test_bootstrap.py",
+      "setup": "managed review refuses stale or unrelated changes before writes",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb",
+      "invalidation_dependencies": [
+        "scripts/bootstrap.py",
+        "scripts/test_bootstrap.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G2.P2.NEGATIVE.02",
+      "property_id": "G2.P2",
+      "polarity": "negative",
+      "scenario": "Existing local workflow files can be explicitly retained",
+      "scenario_fingerprint": "b1c79f63f3989ab75e0655d1727328914e36297c317d67305fba4fefdb61f271",
+      "test_id": "unittest::scripts.test_bootstrap.BootstrapTests.test_ordinary_update_preserves_private_restoration_and_refuses_changed_pin",
+      "command_id": "test_bootstrap",
+      "source_path": "scripts/test_bootstrap.py",
+      "setup": "ordinary update preserves private restoration and refuses changed pin",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb",
+      "invalidation_dependencies": [
+        "scripts/bootstrap.py",
+        "scripts/test_bootstrap.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G3.P3.POSITIVE.01",
+      "property_id": "G3.P3",
+      "polarity": "positive",
+      "scenario": "Source and event faults stay visible",
+      "scenario_fingerprint": "8c4156a57afe7dba211494f9a433cdba1749af4df1f49bda854966da6ca55489",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reports_stale_and_vanished_edges_together",
+      "command_id": "test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "setup": "inspect bindings reports stale and vanished edges together",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "088f5cdbcbe80694a03b53a9cd353e7425c507b80dc97993db5605b9c93636f3",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G3.P3.NEGATIVE.01",
+      "property_id": "G3.P3",
+      "polarity": "negative",
+      "scenario": "Source and event faults stay visible",
+      "scenario_fingerprint": "8c4156a57afe7dba211494f9a433cdba1749af4df1f49bda854966da6ca55489",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_inspect_bindings_reads_each_source_once_and_rejects_external_paths",
+      "command_id": "test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "setup": "inspect bindings reads each source once and rejects external paths",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "088f5cdbcbe80694a03b53a9cd353e7425c507b80dc97993db5605b9c93636f3",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G3.P4.POSITIVE.01",
+      "property_id": "G3.P4",
+      "polarity": "positive",
+      "scenario": "Source and event faults stay visible",
+      "scenario_fingerprint": "8c4156a57afe7dba211494f9a433cdba1749af4df1f49bda854966da6ca55489",
+      "test_id": "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_unittest_reparse_reuses_exact_capture_without_execution",
+      "command_id": "test_unittest_observation",
+      "source_path": "scripts/test_unittest_observation.py",
+      "setup": "unittest reparse reuses exact capture without execution",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "068cdbddd8916202acf27df6d957a8f0db4a04302665a1a84268ad7ddc72b7bb",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_unittest_observation.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G3.P4.NEGATIVE.01",
+      "property_id": "G3.P4",
+      "polarity": "negative",
+      "scenario": "Source and event faults stay visible",
+      "scenario_fingerprint": "8c4156a57afe7dba211494f9a433cdba1749af4df1f49bda854966da6ca55489",
+      "test_id": "unittest::scripts.test_unittest_observation.UnittestObservationTests.test_incomplete_headers_do_not_own_following_results",
+      "command_id": "test_unittest_observation",
+      "source_path": "scripts/test_unittest_observation.py",
+      "setup": "incomplete headers do not own following results",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "068cdbddd8916202acf27df6d957a8f0db4a04302665a1a84268ad7ddc72b7bb",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/test_unittest_observation.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G4.P5.POSITIVE.01",
+      "property_id": "G4.P5",
+      "polarity": "positive",
+      "scenario": "A comparison does not conflate different observations",
+      "scenario_fingerprint": "decb4ed474d18cecc3cf6f2b4b487e05d58119085578d732cb4ae3a4f52cfaa5",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_classification_keeps_unknown_and_abstention_in_their_denominators",
+      "command_id": "test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "setup": "classification keeps unknown and abstention in their denominators",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G4.P5.NEGATIVE.01",
+      "property_id": "G4.P5",
+      "polarity": "negative",
+      "scenario": "A comparison does not conflate different observations",
+      "scenario_fingerprint": "decb4ed474d18cecc3cf6f2b4b487e05d58119085578d732cb4ae3a4f52cfaa5",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_missing_case_or_substituted_frame_cannot_claim_a_delta",
+      "command_id": "test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "setup": "missing case or substituted frame cannot claim a delta",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G4.P5.NEGATIVE.02",
+      "property_id": "G4.P5",
+      "polarity": "negative",
+      "scenario": "A comparison does not conflate different observations",
+      "scenario_fingerprint": "decb4ed474d18cecc3cf6f2b4b487e05d58119085578d732cb4ae3a4f52cfaa5",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_runtime_requires_matching_output_and_terminal_scope",
+      "command_id": "test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "setup": "runtime requires matching output and terminal scope",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G4.P6.POSITIVE.01",
+      "property_id": "G4.P6",
+      "polarity": "positive",
+      "scenario": "A comparison does not conflate different observations",
+      "scenario_fingerprint": "decb4ed474d18cecc3cf6f2b4b487e05d58119085578d732cb4ae3a4f52cfaa5",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "setup": "drift and holdout can never promote other packet",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "ee80a1fddcbf09bea21ae1dee9f170b87a44d181975c710b04b08b653cd96234",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G4.P6.NEGATIVE.01",
+      "property_id": "G4.P6",
+      "polarity": "negative",
+      "scenario": "A comparison does not conflate different observations",
+      "scenario_fingerprint": "decb4ed474d18cecc3cf6f2b4b487e05d58119085578d732cb4ae3a4f52cfaa5",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "command_id": "test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "setup": "replacing holdout marker does not rebind holdout",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "ee80a1fddcbf09bea21ae1dee9f170b87a44d181975c710b04b08b653cd96234",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G5.P7.POSITIVE.01",
+      "property_id": "G5.P7",
+      "polarity": "positive",
+      "scenario": "A fork contains inherited and active use",
+      "scenario_fingerprint": "1763167ba9a7218336f7d5b247da112a8f0ae54f8b87ec70a4845ada39a743e3",
+      "test_id": "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_deduplicate_shared_responses_without_inherited_settings",
+      "command_id": "test_swarm_observations",
+      "source_path": "scripts/test_swarm_observations.py",
+      "setup": "selected turns deduplicate shared responses without inherited settings",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "921ca3f24aa1f5eceb35ce7abe146e5e06b6bff91d5607f0cbd1d4b0f37b3866",
+      "invalidation_dependencies": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G5.P7.NEGATIVE.01",
+      "property_id": "G5.P7",
+      "polarity": "negative",
+      "scenario": "A fork contains inherited and active use",
+      "scenario_fingerprint": "1763167ba9a7218336f7d5b247da112a8f0ae54f8b87ec70a4845ada39a743e3",
+      "test_id": "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_selected_turns_are_partial_without_complete_terminal_evidence",
+      "command_id": "test_swarm_observations",
+      "source_path": "scripts/test_swarm_observations.py",
+      "setup": "selected turns are partial without complete terminal evidence",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "921ca3f24aa1f5eceb35ce7abe146e5e06b6bff91d5607f0cbd1d4b0f37b3866",
+      "invalidation_dependencies": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "G5.P7.NEGATIVE.02",
+      "property_id": "G5.P7",
+      "polarity": "negative",
+      "scenario": "A fork contains inherited and active use",
+      "scenario_fingerprint": "1763167ba9a7218336f7d5b247da112a8f0ae54f8b87ec70a4845ada39a743e3",
+      "test_id": "unittest::scripts.test_swarm_observations.SwarmObservationCases.test_unqualified_context_and_terminal_never_cross_an_ambiguous_turn",
+      "command_id": "test_swarm_observations",
+      "source_path": "scripts/test_swarm_observations.py",
+      "setup": "unqualified context and terminal never cross an ambiguous turn",
+      "observable": "Exact tool outcomes and recorded inputs in the named fixture",
+      "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
+      "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
+      "state": "implemented",
+      "source_sha256": "921ca3f24aa1f5eceb35ce7abe146e5e06b6bff91d5607f0cbd1d4b0f37b3866",
+      "invalidation_dependencies": [
+        "scripts/swarm_observations.py",
+        "scripts/test_swarm_observations.py",
+        "openspec/changes/harden-evidence-review/specs/**"
+      ],
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "test_evidence_graph_check",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_evidence_graph_check",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_bootstrap",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_bootstrap",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_requirement_tests",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_requirement_tests",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_unittest_observation",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_unittest_observation",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_comparison_receipt",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_comparison_receipt",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_flow",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_swarm_flow",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_observations",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "scripts.test_swarm_observations",
+        "-v"
+      ],
+      "cwd": ".",
+      "env": {
+        "PYTHONPATH": "scripts"
+      },
+      "timeout_seconds": 180,
+      "authority": "local"
+    }
+  ]
+}

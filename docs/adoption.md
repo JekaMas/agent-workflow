@@ -237,3 +237,21 @@ The default publication inventory includes generated sources and local instructi
 integration references selected by the profile. Extend its explicit roots/owners
 for additional project-specific workflow scripts and assets; source discovery does
 not parse arbitrary prose or claim the whole repository reference graph is covered.
+
+### Updating an already managed project with a local guide
+
+If a managed project deliberately owns its current profile and guide, prepare a
+reviewed managed upgrade using the selected clean source checkout:
+
+```sh
+python3 -B scripts/bootstrap.py prepare --managed-upgrade --repo TARGET \
+  --source SHARED_CHECKOUT --revision REVISION --plan-out PLAN --preview-dir PREVIEW
+python3 -B scripts/bootstrap.py repo --repo TARGET --source SHARED_CHECKOUT \
+  --revision REVISION --migration-plan PLAN --apply
+```
+
+Use the project's existing source URL. The plan binds the observed profile,
+guide, managed files and current pin. Review the proposed outputs before replay.
+A changed plan, unrelated modified adapter, aliased path, or mismatched source
+stops the update. A consumer with a privately restored pin uses its separate
+restoration and pin reconciliation procedure for source changes.

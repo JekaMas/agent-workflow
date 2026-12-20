@@ -14,6 +14,8 @@ URL = 'https://github.com/JekaMas/agent-workflow.git'
 BEGIN = '<!-- agent-workflow:start -->'
 END = '<!-- agent-workflow:end -->'
 STATE = '.agents/workflow-install.json'
+PROFILE = '.agents/workflow-project.json'
+GUIDE = 'docs/SDD_WORKFLOW.md'
 SWARM_ADAPTERS = {
     '.agents/skills/openspec-swarm/SKILL.md',
     '.agents/skills/openspec-swarm/agents/openai.yaml',
@@ -166,23 +168,57 @@ def migration_snapshot(root, profile):
             'existing_pin': pin}
 
 
-def prepare_migration(root, profile, revision, url):
-    plan = migration_snapshot(root, profile)
-    plan.update(revision=revision, source=url,
-                review='Inspect existing config/rules and skill outputs against proposed shared rendering. Move useful custom instructions into profile references before applying. This record is not authorization. Active specs/changes are not outputs.')
+def check_restoration_revision(state, revision):
+    if 'restoration' in state and state['revision'] != revision:
+        raise ValueError('a changed private restoration source needs an exact project-owned migration')
+
+
+def managed_migration_snapshot(root, profile, revision, url):
+    files, state = repo_plan(root, profile, review_managed=True)
+    recorded_url = git(root, 'config', '-f', '.gitmodules', '--get', 'submodule..agents/workflow.url')
+    if state['source'] != url or recorded_url != url:
+        raise ValueError('managed migration cannot change the shared source URL')
+    if git(root, 'rev-parse', ':.agents/workflow') != state['revision']:
+        raise ValueError('managed migration requires the recorded shared Git index pin')
+    check_restoration_revision(state, revision)
+    if json.loads(safe(root, PROFILE).read_bytes()) != profile:
+        raise ValueError('managed migration must render the current project profile')
+    affected = {*files, *state['files'], '.gitmodules', STATE}
+    before = {name: fingerprint(safe(root, name)) for name in sorted(affected)}
+    proposed = {name: digest(text.encode()) for name, text in files.items()}
+    for name in (PROFILE, GUIDE):
+        proposed[name] = before[name]['sha256']
+    return {'version': 1, 'kind': 'managed', 'repository': str(root.resolve()),
+            'profile': profile, 'before': before, 'proposed': proposed,
+            'existing_pin': state['revision'], 'preserve': [PROFILE, GUIDE]}
+
+
+def prepare_migration(root, profile, revision, url, *, managed=False):
+    if managed:
+        plan = managed_migration_snapshot(root, profile, revision, url)
+        review = ('Inspect the profile and guide retained byte for byte and the proposed generated outputs. '
+                  'This record is not authorization. Active specs and changes are not outputs.')
+    else:
+        plan = migration_snapshot(root, profile)
+        review = ('Inspect existing config/rules and skill outputs against proposed shared rendering. '
+                  'Move useful custom instructions into profile references before applying. '
+                  'This record is not authorization. Active specs/changes are not outputs.')
+    plan.update(revision=revision, source=url, review=review)
     return plan
 
 
 def check_migration(root, profile, revision, url, plan):
-    if plan != prepare_migration(root, profile, revision, url):
+    if plan != prepare_migration(root, profile, revision, url, managed=plan.get('kind') == 'managed'):
         raise ValueError('reviewed migration is stale or differs from selected source/profile; prepare and review again')
 
 
-def repo_plan(root, profile, migration=None):
+def repo_plan(root, profile, migration=None, *, review_managed=False, managed_before=None):
     if Path(git(root, 'rev-parse', '--show-toplevel')).resolve() != root.resolve():
         raise ValueError('target must be the exact repository root')
     state_path = safe(root, STATE)
     state = json.loads(state_path.read_text()) if state_path.exists() else {}
+    if review_managed and (not state or not {PROFILE, GUIDE} <= state.get('files', {}).keys()):
+        raise ValueError('managed migration requires an existing managed profile and guide')
     if not state and not migration and (root/'.agents/workflow').exists():
         raise ValueError('existing workflow needs a reviewed migration; bootstrap will not replace it')
     if not state and not migration and (root/'openspec').exists():
@@ -207,6 +243,12 @@ def repo_plan(root, profile, migration=None):
     for name in [*files, *sorted(removed)]:
         p = safe(root, name)
         actual = fingerprint(p)
+        if review_managed and name in {PROFILE, GUIDE}:
+            if actual is None:
+                raise ValueError('missing project-owned input: '+name)
+            if managed_before is not None and actual != managed_before[name]:
+                raise ValueError('reviewed migration is stale: '+name)
+            continue
         expected = state.get('files', {}).get(name) if not migration else migration['before'].get(name)
         if actual is not None and actual != expected:
             raise ValueError('unmanaged or modified file: '+name)
@@ -229,19 +271,25 @@ def repo_plan(root, profile, migration=None):
 
 
 def repo_apply(root, profile, source, revision, url, apply, migration=None):
+    managed = bool(migration and migration.get('kind') == 'managed')
     if migration:
         check_migration(root, profile, revision, url, migration)
         if migration['existing_pin'] is not None:
             recorded_url = git(root, 'config', '-f', '.gitmodules', '--get', 'submodule..agents/workflow.url')
             if recorded_url != url:
                 raise ValueError('existing shared source URL differs from selected source')
-    files, state = repo_plan(root, profile, migration)
+    files, state = repo_plan(root, profile, None if managed else migration,
+                             review_managed=managed, managed_before=migration['before'] if managed else None)
+    preserve = {PROFILE, GUIDE} if managed else {GUIDE} if state.get('project_guide') else set()
     removed = sorted(set(state.get('files', {})) - set(files))
     if state and state['source'] != url:
         raise ValueError('source URL changed; requires reviewed migration')
+    check_restoration_revision(state, revision)
     summary = {'mode':'apply' if apply else 'preview','repository':str(root),'revision':revision,'files':list(files),'submodule_url':url}
     if removed:
         summary['retired_files'] = removed
+    if preserve:
+        summary['preserved_files'] = sorted(preserve)
     print(json.dumps(summary))
     if not apply:
         return
@@ -258,12 +306,18 @@ def repo_apply(root, profile, source, revision, url, apply, migration=None):
     for name in removed:
         safe(root,name).unlink(missing_ok=True)
     new = {'version':1,'revision':revision,'source':url,'files':{},'blocks':{}}
+    if GUIDE in preserve:
+        new['project_guide'] = True
+    if 'restoration' in state:
+        new['restoration'] = state['restoration']
     for name, text in files.items():
-        p = safe(root,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
+        p = safe(root,name)
+        if name not in preserve:
+            p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)
         if name in ['AGENTS.md','CLAUDE.md']:
             new['blocks'][name] = digest(block(text).encode())
         else:
-            new['files'][name] = fingerprint(p)
+            new['files'][name] = migration['before'][name] if managed and name in preserve else fingerprint(p)
     safe(root,STATE).write_text(json.dumps(new,indent=2)+'\n')
 
 
@@ -360,6 +414,7 @@ def main():
     p.add_argument('--source-url',default=URL)
     p.add_argument('--profile',type=Path)
     p.add_argument('--migration-plan',type=Path, help='Explicitly reviewed prepare output; refuses stale inputs')
+    p.add_argument('--managed-upgrade',action='store_true',help='Prepare an exact review plan preserving the owned profile and guide')
     p.add_argument('--plan-out',type=Path, help='Write prepare output to this file instead of stdout')
     p.add_argument('--preview-dir',type=Path, help='Write proposed integration files to a new review directory')
     p.add_argument('--home',type=Path,default=Path.home())
@@ -368,6 +423,8 @@ def main():
     p.add_argument('--apply',action='store_true')
     args=p.parse_args()
     root=args.repo.resolve()
+    if args.managed_upgrade and args.mode != 'prepare':
+        raise ValueError('--managed-upgrade applies only to prepare; replay using --migration-plan')
     if args.mode=='status': return status(root)
     source=args.source.resolve(); revision=git(source,'rev-parse',(args.revision or 'HEAD')+'^{commit}')
     if args.apply and (git(source,'rev-parse','HEAD')!=revision or git(source,'status','--porcelain')):
@@ -385,7 +442,7 @@ def main():
     if args.mode == 'prepare':
         if args.apply:
             raise ValueError('prepare does not apply changes')
-        plan = prepare_migration(root, profile, revision, args.source_url)
+        plan = prepare_migration(root, profile, revision, args.source_url, managed=args.managed_upgrade)
         text = json.dumps(plan, indent=2)+'\n'
         if args.preview_dir:
             preview=args.preview_dir.resolve()
@@ -393,7 +450,11 @@ def main():
                 raise ValueError('preview directory must be outside target repository')
             preview.mkdir(parents=True, exist_ok=False)
             for name, content in repo_files(profile).items():
-                path=safe(preview,name);path.parent.mkdir(parents=True,exist_ok=True);path.write_text(content)
+                path=safe(preview,name);path.parent.mkdir(parents=True,exist_ok=True)
+                if name in plan.get('preserve', []):
+                    path.write_bytes(safe(root, name).read_bytes())
+                else:
+                    path.write_text(content)
 
         if args.plan_out:
             # Explicit output only; never overwrite an earlier review record.

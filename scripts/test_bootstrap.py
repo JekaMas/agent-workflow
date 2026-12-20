@@ -190,6 +190,81 @@ class BootstrapTests(unittest.TestCase):
         self.adopt();b.status(self.root)
         self.assertTrue((self.root/'.agents/workflow/docs/new.md').exists())
 
+    def test_ordinary_update_preserves_private_restoration_and_refuses_changed_pin(self):
+        self.adopt()
+        installation = self.root/b.STATE
+        state = json.loads(installation.read_bytes())
+        restoration = {'kind': 'git_bundle', 'revision': self.rev, 'path': '.agents/source.bundle'}
+        state['restoration'] = restoration
+        installation.write_text(json.dumps(state))
+        self.adopt()
+        self.assertEqual(restoration, json.loads(installation.read_bytes())['restoration'])
+        original = installation.read_bytes()
+        old = self.rev
+        (self.source/'docs/new.md').write_text('new source')
+        self.git(self.source,'add','.');self.git(self.source,'commit','-qm','upgrade')
+        self.rev = self.git(self.source,'rev-parse','HEAD')
+        for apply in (False, True):
+            with self.subTest(apply=apply), self.assertRaisesRegex(ValueError,'private restoration source'):
+                self.adopt(apply)
+            self.assertEqual(original, installation.read_bytes())
+            self.assertEqual(old,self.git(self.root,'rev-parse',':.agents/workflow'))
+            self.assertEqual(old,self.git(self.root/'.agents/workflow','rev-parse','HEAD'))
+
+    def test_reviewed_managed_upgrade_preserves_project_profile_guide_and_tasks(self):
+        self.adopt()
+        profile = self.root/b.PROFILE
+        guide = self.root/b.GUIDE
+        profile.write_bytes(json.dumps({**self.profile, 'openspec_context': 'Project review path.'}).encode())
+        guide.write_bytes(b'# Project guide\r\n\r\nUse the project review.\r\n')
+        task = self.root/'openspec/changes/current/tasks.md'
+        task.parent.mkdir(parents=True)
+        task.write_text('- [ ] Current work\n')
+        old = self.rev
+        (self.source/'docs/new.md').write_text('new qualified release')
+        self.git(self.source,'add','.');self.git(self.source,'commit','-qm','upgrade')
+        self.rev = self.git(self.source,'rev-parse','HEAD')
+        expected = {path: path.read_bytes() for path in (profile, guide, task)}
+        plan, preview = self.base/'managed.json', self.base/'managed-preview'
+        cli = ['python3','-B',str(b.SOURCE/'scripts/bootstrap.py')]
+        common = ['--repo',str(self.root),'--source',str(self.source),'--source-url',str(self.source)]
+        result = subprocess.run(cli+['prepare', *common, '--managed-upgrade', '--plan-out', str(plan),
+                                    '--preview-dir', str(preview)],capture_output=True,text=True)
+        self.assertEqual(0,result.returncode,result.stderr)
+        self.assertEqual(expected[guide], (preview/b.GUIDE).read_bytes())
+        self.assertEqual(expected[profile], (preview/b.PROFILE).read_bytes())
+        self.assertEqual(old,self.git(self.root,'rev-parse',':.agents/workflow'))
+        result = subprocess.run(cli+['repo', *common, '--migration-plan', str(plan), '--apply'],
+                                capture_output=True,text=True)
+        self.assertEqual(0,result.returncode,result.stderr)
+        self.assertEqual(self.rev,self.git(self.root,'rev-parse',':.agents/workflow'))
+        self.assertIn('Project review path.',(self.root/'openspec/config.yaml').read_text())
+        self.assertEqual(expected,{path: path.read_bytes() for path in expected})
+        self.profile = json.loads(profile.read_bytes())
+        self.adopt()
+        self.assertEqual(expected[guide],guide.read_bytes())
+        b.status(self.root)
+
+    def test_managed_review_refuses_stale_or_unrelated_changes_before_writes(self):
+        self.adopt()
+        guide = self.root/b.GUIDE
+        guide.write_text('# Project guide\n')
+        ordinary = self.root/'openspec/config.yaml'
+        original = ordinary.read_bytes()
+        url = str(self.source)
+        plan = b.prepare_migration(self.root,self.profile,self.rev,url,managed=True)
+        guide.write_text('# Revised after review\n')
+        with self.assertRaisesRegex(ValueError,'stale'):
+            b.repo_apply(self.root,self.profile,self.source,self.rev,url,True,plan)
+        self.assertEqual('# Revised after review\n',guide.read_text())
+        self.assertEqual(original,ordinary.read_bytes())
+        with self.assertRaisesRegex(ValueError,'cannot change the shared source URL'):
+            b.prepare_migration(self.root,self.profile,self.rev,'https://example.invalid/other',managed=True)
+        ordinary.write_bytes(original+b'\n# An unrelated customization\n')
+        with self.assertRaisesRegex(ValueError,'modified file: openspec/config.yaml'):
+            b.prepare_migration(self.root,self.profile,self.rev,url,managed=True)
+        self.assertTrue(ordinary.read_bytes().endswith(b'# An unrelated customization\n'))
+
 class ExistingAdoptionTests(unittest.TestCase):
     setUp = BootstrapTests.setUp
     git = BootstrapTests.git

@@ -13,12 +13,15 @@ import argparse
 import datetime
 import json
 import pathlib
+import re
 import subprocess
 import sys
+import tempfile
 
 SHARED_SCRIPTS = pathlib.Path(__file__).resolve().parent
 REQUIREMENT_TESTS = SHARED_SCRIPTS / "requirement_tests.py"
 DISCOVERY_LEDGER = SHARED_SCRIPTS / "discovery_ledger.py"
+LOCAL_VERIFY = SHARED_SCRIPTS / "local_verify.py"
 DEFAULT_TRANSITION = pathlib.Path(".agents/evidence-transition.json")
 DEFAULT_OUTPUT_DIR = pathlib.Path("data/logs/local_verification")
 
@@ -51,9 +54,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--change", required=True)
     parser.add_argument("--transition-file", default=str(DEFAULT_TRANSITION))
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
+    parser.add_argument("--openspec-tool", help="Existing native executable for a readiness check")
     parser.add_argument("operation", choices=["validate", "query", "ready", "run"])
     parser.add_argument("arguments", nargs=argparse.REMAINDER)
     args = parser.parse_args(argv)
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", args.change):
+        parser.error("--change must name one flat OpenSpec change")
 
     root = pathlib.Path(args.root).resolve()
     change_root = root / "openspec" / "changes" / args.change
@@ -76,27 +82,43 @@ def main(argv: list[str] | None = None) -> int:
 
         return 0 if recorded and args.operation == "validate" else 1
 
+    if args.operation in {"ready", "validate"} and not (change_root / "discovery.json").is_file():
+        print(json.dumps({"change": args.change, "status": "incomplete", "discovery": "missing",
+                          "reason": "A graph-backed claim requires the change's discovery ledger"}))
+        return 1
+
     if args.operation == "ready":
         stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-        output = root / args.output_dir / f"evidence-{args.change}-{stamp}.json"
-        output.parent.mkdir(parents=True, exist_ok=True)
-
-        return run(shared_command(root, args.change, REQUIREMENT_TESTS)
-                   + ["run", "--all", "--require-clean", "--output", str(output), *args.arguments], root)
+        outputs = root / args.output_dir
+        outputs.mkdir(parents=True, exist_ok=True)
+        attempt = pathlib.Path(tempfile.mkdtemp(prefix=f"ready-{args.change}-{stamp}-", dir=outputs))
+        native = [sys.executable, "-B", str(LOCAL_VERIFY), "openspec", "--cwd", str(root),
+                  "--change", args.change, "--scope", "openspec", "--require-project-guidance",
+                  "--require-tasks-complete", "--output", str(attempt / "native.json")]
+        if args.openspec_tool:
+            native.extend(["--tool", args.openspec_tool])
+        commands = {
+            "native": native,
+            "discovery": shared_command(root, args.change, DISCOVERY_LEDGER),
+            "graph": shared_command(root, args.change, REQUIREMENT_TESTS)
+            + ["run", "--all", "--require-clean", "--output", str(attempt / "graph.json"), *args.arguments],
+        }
+        stages = dict.fromkeys(commands, "not_run")
+        for name, command in commands.items():
+            exit_code = run(command, root)
+            stages[name] = "failed" if exit_code else "passed"
+            if exit_code:
+                print(json.dumps({"status": "failed", "change": args.change,
+                                  "evidence_directory": str(attempt), "stages": stages}))
+                return exit_code
+        print(json.dumps({"status": "passed", "change": args.change,
+                          "evidence_directory": str(attempt), "stages": stages}))
+        return 0
 
     if args.operation == "validate":
         exit_code = run(shared_command(root, args.change, REQUIREMENT_TESTS) + ["validate", *args.arguments], root)
         if exit_code != 0:
             return exit_code
-
-        if not (change_root / "discovery.json").is_file():
-            print(json.dumps({
-                "change": args.change,
-                "discovery": "missing",
-                "reason": "behavioral selection evidence requires discovery.json; record the exact, semantic and IDE lanes",
-            }))
-
-            return 0
 
         exit_code = run(shared_command(root, args.change, DISCOVERY_LEDGER), root)
         if exit_code == 0:

@@ -66,15 +66,30 @@ class SwarmFlowCases(unittest.TestCase):
     def freeze(self, revision):
         return self.call("freeze", "--candidate", revision, "--evidence", self.capture)
 
-    def review(self, packet, verdict="PASS", verifier="reviewer", code=0):
+    def review(self, packet, verdict="PASS", verifier="reviewer", code=0, holdout=None):
         path = self.folder / f"{verifier}-{verdict}-{packet['sha256']}.review.json"
         receipt = self.folder / f"{verifier}-{verdict}.txt"
         receipt.write_text("Independent result from the review channel")
-        path.write_text(json.dumps({"verifier": verifier, "verdict": verdict,
-                                   "packet_sha256": packet["sha256"], "receipt": {
-                                       "path": str(receipt), "sha256": sha256(receipt.read_bytes()).hexdigest()
-                                   }}))
+        review = {"verifier": verifier, "verdict": verdict, "packet_sha256": packet["sha256"],
+                  "receipt": {"path": str(receipt), "sha256": sha256(receipt.read_bytes()).hexdigest()}}
+        if holdout is not None:
+            review["holdout_evaluation"] = holdout
+        path.write_text(json.dumps(review))
         return self.call("decide", "--packet", packet["path"], "--review", path, code=code)
+
+    def held(self, packet, reservation):
+        evaluator = self.repo / "contract"
+        result = self.folder / "holdout-result.json"
+        observations = self.folder / "held-observations.json"
+        observations.write_text('{"scope": "mechanical fixture only", "evaluated_cases": 1}')
+        result.write_text(json.dumps({
+            "packet_sha256": packet["sha256"], "reservation_sha256": reservation["sha256"],
+            "evaluator_sha256": sha256(evaluator.read_bytes()).hexdigest(),
+            "observations": {"path": str(observations), "sha256": sha256(observations.read_bytes()).hexdigest()},
+        }))
+        return {"packet_sha256": packet["sha256"], "reservation_sha256": reservation["sha256"],
+                "evaluator": {"path": str(evaluator), "sha256": sha256(evaluator.read_bytes()).hexdigest()},
+                "result": {"path": str(result), "sha256": sha256(result.read_bytes()).hexdigest()}}
 
     def test_bound_success_and_retained_review_failures(self):
         plan = self.plan()
@@ -121,11 +136,26 @@ class SwarmFlowCases(unittest.TestCase):
         revision = self.candidate()
         packet = self.freeze(revision)
         self.assertEqual(self.review(packet, code=2)["status"], "invalid")
-        self.call("reserve-holdout", "--packet", packet["path"])
+        reservation = self.call("reserve-holdout", "--packet", packet["path"])
         self.assertEqual(self.call("reserve-holdout", "--packet", packet["path"], code=2)["status"], "invalid")
-        self.assertEqual(self.review(packet)["status"], "review_bound")
+        self.assertIn("requires an evaluation", self.review(packet, code=2)["reason"])
+        held = self.held(packet, reservation)
+        self.assertEqual(self.review(packet, holdout=held)["status"], "review_bound")
+        spoofed = held | {"reservation_sha256": "0" * 64}
+        self.assertEqual(self.review(packet, holdout=spoofed, code=2)["status"], "invalid")
+        result_path = Path(held["result"]["path"])
+        prior = result_path.read_bytes()
+        old = {"path": str(self.capture), "sha256": sha256(self.capture.read_bytes()).hexdigest()}
+        self.assertIn("itself must bind", self.review(packet, holdout=held | {"result": old}, code=2)["reason"])
+        substituted = json.loads(prior) | {"observations": old}
+        result_path.write_text(json.dumps(substituted))
+        fake = held | {"result": {"path": str(result_path), "sha256": sha256(result_path.read_bytes()).hexdigest()}}
+        self.assertIn("separate from previously bound", self.review(packet, holdout=fake, code=2)["reason"])
+        result_path.write_text("Changed result")
+        self.assertEqual(self.review(packet, holdout=held, code=2)["status"], "invalid")
+        result_path.write_bytes(prior)
         self.capture.write_text("Drift after freezing")
-        self.assertEqual(self.review(packet, code=1)["status"], "stale")
+        self.assertEqual(self.review(packet, holdout=held, code=1)["status"], "stale")
         other = self.freeze(revision)
         self.assertEqual(self.review(other, code=2)["status"], "invalid")
         self.assertEqual(self.call("reserve-holdout", "--packet", other["path"], code=2)["status"], "invalid")

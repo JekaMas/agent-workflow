@@ -4,12 +4,15 @@
 from __future__ import annotations
 
 import argparse
+import ast
 from bisect import bisect_left
 from collections import defaultdict
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
+import copy
 import datetime as dt
 from functools import lru_cache
 import hashlib
+from importlib.machinery import all_suffixes
 import json
 import math
 import os
@@ -153,7 +156,7 @@ def parse_delta_specs(change_root: Path) -> dict[tuple[str, str], dict[str, Any]
 def load_json(path: Path) -> dict[str, Any]:
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as error:
+    except (OSError, UnicodeError, json.JSONDecodeError) as error:
         raise MatrixError(f"cannot read verification manifest: {error}") from error
     if not isinstance(value, dict):
         raise MatrixError("verification manifest root must be an object")
@@ -268,7 +271,54 @@ def path_glob_matches(path: str, pattern: str) -> bool:
     return bool(path_glob_regex(pattern).fullmatch(path))
 
 
-def source_owns_test(runner: str, test_id: str, source: str) -> bool:
+@lru_cache(maxsize=64)
+def python_test_names(source: str) -> frozenset[tuple[str, ...]]:
+    """Collect functions and class methods without importing the declared test."""
+    try:
+        tree = ast.parse(source)
+    except (SyntaxError, ValueError):
+        return frozenset()
+
+    def names(body: list[ast.stmt], prefix: tuple[str, ...] = ()):
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                yield (*prefix, node.name)
+            elif isinstance(node, ast.ClassDef):
+                yield from names(node.body, (*prefix, node.name))
+
+    return frozenset(names(tree.body))
+
+
+def unique_python_source(module: tuple[str, ...], source: Path, roots: tuple[Path, ...]) -> bool:
+    """Reject competing modules and package boundaries without importing tests."""
+    source = source.resolve()
+    if any(root.is_file() for root in roots):
+        # Declared archive import roots are outside this filesystem-only proof.
+        return False
+    suffixes = all_suffixes()
+    for depth in range(1, len(module) + 1):
+        locations = [root.joinpath(*module[:depth]) for root in roots]
+        modules = {
+            path.resolve() for location in locations for suffix in suffixes
+            if (path := location.with_name(location.name + suffix)).is_file()
+        }
+        packages = {
+            path.resolve() for location in locations for suffix in suffixes
+            if (path := location / ("__init__" + suffix)).is_file()
+        }
+        if depth == len(module):
+            return modules | packages == {source}
+        if modules or len(packages) > 1 or any(
+            not source.is_relative_to(package.parent) for package in packages
+        ):
+            return False
+    return False
+
+
+def source_owns_test(
+    runner: str, test_id: str, source: str, source_path: Path | None = None,
+    python_roots: tuple[Path, ...] = (Path("."),),
+) -> bool:
     """Tie an implemented exact test identity to the file whose hash protects it."""
 
     if runner == "go-test-json" and "::" in test_id:
@@ -278,11 +328,141 @@ def source_owns_test(runner: str, test_id: str, source: str) -> bool:
         name = test_id.rsplit("::", 1)[-1]
         return bool(re.search(rf"(?m)^\s*(?:pub\s+)?fn\s+{re.escape(name)}\s*\(", source))
     if runner == "python-unittest" and test_id.startswith("unittest::"):
-        name = test_id.rsplit(".", 1)[-1]
-        return bool(re.search(rf"(?m)^\s*def\s+{re.escape(name)}\s*\(", source))
+        parts = test_id.removeprefix("unittest::").split(".")
+        if len(parts) < 2 or not all(part.isidentifier() for part in parts):
+            return False
+        names = python_test_names(source)
+        if source_path is None:
+            return False
+        for import_root in python_roots:
+            if not source_path.is_relative_to(import_root):
+                continue
+            module_file = source_path.relative_to(import_root)
+            module = (module_file.parent if module_file.name == "__init__.py"
+                      else module_file.with_suffix("")).parts
+            if (module and tuple(parts[:len(module)]) == module
+                    and tuple(parts[len(module):]) in names
+                    and unique_python_source(module, source_path, python_roots)):
+                return True
+        return False
     if runner == "node-test-tap":
         return test_id.startswith("node::") and test_id.removeprefix("node::") in source
     return runner == "command"
+
+
+def command_working_directory(root: Path, command: dict[str, Any]) -> Path:
+    owner = f"command {command['id']} cwd"
+    cwd = (root / safe_relative(str(command.get("cwd", ".")), owner)).resolve()
+    if not cwd.is_relative_to(root) or not cwd.is_dir():
+        raise MatrixError(f"{owner} is unavailable")
+    return cwd
+
+
+def declared_python_roots(root: Path, command: dict[str, Any]) -> tuple[Path, ...]:
+    """Resolve roots from the command cwd and the effective PYTHONPATH."""
+    cwd = command_working_directory(root, command)
+    roots = [cwd]
+    env = command.get("env", {})
+    inherited = os.environ.get("PYTHONPATH", "")
+    pythonpath = env.get("PYTHONPATH", inherited) if isinstance(env, dict) else inherited
+    if isinstance(pythonpath, str) and pythonpath:
+        roots.extend((cwd / part).resolve() for part in pythonpath.split(os.pathsep))
+    return tuple(dict.fromkeys(roots))
+
+
+def inspect_bindings(root: Path, change: str, manifest: Path | None = None) -> dict[str, Any]:
+    """Census declaration and source mismatches without running tests or editing receipts."""
+    root = root.resolve()
+    if not change or Path(change).parts != (change,) or change == "..":
+        raise MatrixError("change must name one OpenSpec change directory")
+    changes = root / "openspec" / "changes"
+    change_root = (changes / change).resolve()
+    if not change_root.is_relative_to(changes):
+        raise MatrixError("change directory leaves the repository change tree")
+    manifest_path = (manifest or change_root / "verification.json").resolve()
+    if not manifest_path.is_relative_to(change_root):
+        raise MatrixError("verification manifest must stay inside the selected change")
+    raw = load_json(manifest_path)
+    cases = unique_rows(raw.get("cases"), "cases")
+    commands = unique_rows(raw.get("commands"), "commands")
+    counts = dict.fromkeys(("implemented", "planned", "blocked", "invalid"), 0)
+    rows = {}
+
+    @lru_cache(maxsize=None)
+    def snapshot(path: Path) -> tuple[str | None, str | None, str]:
+        try:
+            if not path.is_file():
+                return None, None, "not_regular_source" if path.exists() else "missing_source"
+            content = path.read_bytes()
+        except FileNotFoundError:
+            return None, None, "missing_source"
+        except OSError:
+            return None, None, "unreadable_source"
+        observed = sha256_bytes(content)
+        try:
+            return content.decode("utf-8"), observed, ""
+        except UnicodeDecodeError:
+            return None, observed, "invalid_source_encoding"
+
+    for case_id, case in sorted(cases.items()):
+        state = case.get("state")
+        if state not in ("implemented", "planned", "blocked"):
+            state = "invalid"
+        counts[state] += 1
+        issues: list[str] = []
+        row = {"state": state, "test_id": case.get("test_id"),
+               "source_path": case.get("source_path"), "issues": issues}
+        rows[case_id] = row
+        if state == "invalid":
+            issues.append("invalid_case_state")
+        if state != "implemented":
+            continue
+
+        projected = "source_projection_sha256" in case
+        if projected:
+            issues.append("requires_project_projection")
+        try:
+            relative = safe_relative(required_text(case, "source_path", case_id), case_id)
+            source = (root / relative).resolve()
+        except (ValueError, OSError, RuntimeError):
+            issues.append("invalid_source_path")
+            continue
+        if not source.is_relative_to(root):
+            issues.append("invalid_source_path")
+            continue
+        content, observed, read_issue = snapshot(source)
+        if read_issue:
+            issues.append(read_issue)
+        if observed is None:
+            continue
+        if not projected:
+            declared = case.get("source_sha256")
+            row.update(declared_source_sha256=declared, observed_source_sha256=observed)
+            if not isinstance(declared, str) or not re.fullmatch(r"[0-9a-f]{64}", declared):
+                issues.append("invalid_source_fingerprint")
+            elif declared != observed:
+                issues.append("stale_source_fingerprint")
+        command_id = case.get("command_id")
+        command = commands.get(command_id, {}) if isinstance(command_id, str) else {}
+        runner = command.get("runner")
+        test_id = case.get("test_id")
+        if not isinstance(runner, str) or runner not in RUNNERS or not isinstance(test_id, str):
+            issues.append("invalid_test_binding")
+            continue
+        if content is not None:
+            try:
+                import_roots = declared_python_roots(root, command) if runner == "python-unittest" else ()
+            except (ValueError, OSError, RuntimeError):
+                issues.append("invalid_test_binding")
+                continue
+            if not source_owns_test(runner, test_id, content, source, import_roots):
+                issues.append("missing_test_identity")
+    issue_cases = sum(bool(row["issues"]) for row in rows.values())
+    return {
+        "status": "issues" if issue_cases else "passed",
+        "scope": "Source bindings only. No test execution, review, or evidence reuse.",
+        "change": change, "counts": counts, "issue_cases": issue_cases, "cases": rows,
+    }
 
 
 class EvidenceGraph:
@@ -416,15 +596,25 @@ class EvidenceGraph:
             if state == "implemented":
                 if not isinstance(source_sha256, str) or not re.fullmatch(r"[0-9a-f]{64}", source_sha256):
                     raise MatrixError(f"implemented case {identity} requires a SHA-256 source fingerprint")
-                absolute_source = self.root / source_path
+                absolute_source = (self.root / source_path).resolve()
+                if not absolute_source.is_relative_to(self.root):
+                    raise MatrixError(f"implemented case {identity} source leaves the repository: {source_path}")
                 if not absolute_source.is_file():
                     raise MatrixError(f"implemented case {identity} source is unavailable: {source_path}")
-                if sha256_bytes(absolute_source.read_bytes()) != source_sha256:
+                source_bytes = absolute_source.read_bytes()
+                if sha256_bytes(source_bytes) != source_sha256:
                     raise MatrixError(f"stale test source fingerprint: {identity}")
-                runner = self.commands[command_id].get("runner")
-                if runner in RUNNERS and not source_owns_test(
-                    str(runner), test_id, absolute_source.read_text(encoding="utf-8")
-                ):
+                command = self.commands[command_id]
+                runner = command.get("runner")
+                try:
+                    import_roots = declared_python_roots(self.root, command) if runner == "python-unittest" else ()
+                    owns_test = source_owns_test(
+                        str(runner), test_id, source_bytes.decode("utf-8"),
+                        absolute_source, import_roots,
+                    )
+                except UnicodeDecodeError:
+                    raise MatrixError(f"case {identity} source is not UTF-8: {source_path}") from None
+                if runner in RUNNERS and not owns_test:
                     raise MatrixError(
                         f"case {identity} source_path does not own exact test identity {test_id}"
                     )
@@ -495,10 +685,7 @@ class EvidenceGraph:
             argv = required_list(row, "argv", f"command {identity}")
             if any(not isinstance(arg, str) or not arg for arg in argv):
                 raise MatrixError(f"command {identity} argv must contain nonempty strings")
-            cwd_path = safe_relative(str(row.get("cwd", ".")), f"command {identity} cwd")
-            absolute_cwd = (self.root / cwd_path).resolve()
-            if not absolute_cwd.is_relative_to(self.root) or not absolute_cwd.is_dir():
-                raise MatrixError(f"command {identity} cwd is unavailable")
+            command_working_directory(self.root, row)
             env = row.get("env", {})
             if not isinstance(env, dict) or any(
                 not isinstance(key, str) or not ENV_NAME.match(key) or not isinstance(value, str)
@@ -866,6 +1053,7 @@ def parse_cargo_events(raw: str, namespace: str) -> dict[str, str]:
 
 
 def parse_unittest_events(raw: str) -> dict[str, str]:
+    raw = raw.replace("\r\n", "\n")
     observed: dict[str, str] = {}
     priority = {"pass": 0, "skip": 1, "fail": 2}
     outcome_status = {
@@ -876,27 +1064,112 @@ def parse_unittest_events(raw: str) -> dict[str, str]:
         "unexpected success": "fail",
     }
     start = re.compile(
-        r"^(\S+) \(([^)]+)\) \.\.\. ?(.*)$", re.MULTILINE
+        r"^(\S+) \(([^\r\n)]+)\)(?: \.\.\. ?(.*))?$", re.MULTILINE
     )
-    outcome_line = re.compile(
-        r"^(ok|FAIL|ERROR|expected failure|unexpected success|skipped(?: .*)?)$",
-        re.MULTILINE,
-    )
-    starts = list(start.finditer(raw))
-    for index, match in enumerate(starts):
-        end = starts[index + 1].start() if index + 1 < len(starts) else len(raw)
-        segment = match.group(3) + "\n" + raw[match.end():end]
-        outcome_matches = list(outcome_line.finditer(segment))
-        if not outcome_matches:
+    outcome_line = re.compile(r"ok|FAIL|ERROR|expected failure|unexpected success|skipped(?: .*)?")
+    # Even an incomplete or malformed header ends the preceding test's output.
+    boundaries = [match.start() for match in re.finditer(r"^\S+ \(", raw, re.MULTILINE)]
+    for offset, end in zip(boundaries, [*boundaries[1:], len(raw)]):
+        match = start.match(raw, offset)
+        if match is None:
+            continue
+        following = raw[match.end():end]
+        inline = match.group(3)
+        if inline is None:
+            # Every identity line is a boundary, including unfinished tests.
+            # Only its own following shortDescription can carry its outcome.
+            description, _, following = following.removeprefix("\n").partition("\n")
+            described = re.fullmatch(r".* \.\.\. ?(.*)", description)
+            if described is None:
+                continue
+            inline = described.group(1)
+        # A terminal attached to the actual header or shortDescription has
+        # precedence over stray output. Conflicting bare events are adverse.
+        owned = outcome_line.fullmatch(inline)
+        outcomes = [owned.group()] if owned else [
+            line for line in following.splitlines() if outcome_line.fullmatch(line)
+        ]
+        if not outcomes:
             continue
         method, qualified = match.group(1), match.group(2)
-        raw_outcome = outcome_matches[-1].group(1)
         if not qualified.endswith("." + method):
             qualified = qualified + "." + method
-        outcome = "skip" if raw_outcome.startswith("skipped") else outcome_status[raw_outcome]
+        outcome = max(
+            ("skip" if value.startswith("skipped") else outcome_status[value] for value in outcomes),
+            key=priority.get,
+        )
         identity = f"unittest::{qualified}"
         observed[identity] = max(observed.get(identity, "pass"), outcome, key=priority.get)
     return observed
+
+
+def reparse_unittest_report(graph: EvidenceGraph, source: Path) -> dict[str, Any]:
+    """Recover missing observations from unchanged captures, without executing tests.
+
+    The original report and streams remain immutable. Current case fingerprints,
+    complete successful command captures and existing observations must agree.
+    The normal evidence consumer still validates the declared command and scope.
+    """
+    source = source.resolve()
+    original_bytes = source.read_bytes()
+    original = json.loads(original_bytes)
+    if original.get("schema_version") != SCHEMA_VERSION or original.get("status") != "incomplete":
+        raise MatrixError("Reparse requires a current incomplete report, not an adverse result")
+    if not original.get("cases") or not original.get("commands"):
+        raise MatrixError("Reparse requires actual retained commands and cases")
+    result = copy.deepcopy(original)
+    for case_id, row in result["cases"].items():
+        if (case_id not in graph.cases or row.get("test_id") != graph.cases[case_id]["test_id"]
+                or row.get("evidence_fingerprint") != case_evidence_fingerprint(graph, case_id)):
+            raise MatrixError("Retained case or its consumed inputs changed")
+    for command in result["commands"]:
+        declared = graph.commands.get(command.get("id"), {})
+        if declared.get("runner") != "python-unittest":
+            raise MatrixError("Only captured unittest observations can be reparsed")
+        if (command.get("status") != "exited" or not isinstance(command.get("exit_code"), int)
+                or isinstance(command.get("exit_code"), bool) or command["exit_code"] != 0):
+            raise MatrixError("Preserve an unsuccessful command instead of recovering a pass")
+        streams = []
+        for stream in ("stdout", "stderr"):
+            locator = Path(command.get(stream + "_artifact", ""))
+            companion = source.parent / locator.name
+            path = companion if companion.is_file() else locator
+            raw = path.read_bytes()
+            preview = command.get(stream)
+            truncated = command.get(stream + "_truncated")
+            checksum, size = command.get(stream + "_sha256"), command.get(stream + "_bytes")
+            if (not isinstance(preview, str) or not isinstance(truncated, bool)
+                    or checksum is not None and checksum != sha256_bytes(raw)
+                    or size is not None and (not isinstance(size, int) or isinstance(size, bool) or size != len(raw))
+                    or truncated and (checksum is None or size is None)
+                    or (raw[:65536] if truncated else raw).decode("utf-8", errors="replace") != preview):
+                raise MatrixError("Retained output does not match its original complete capture")
+            streams.append(raw.decode("utf-8", errors="replace"))
+        observed = parse_unittest_events("\n".join(streams))
+        previous = command.get("observed_tests")
+        if not isinstance(previous, dict) or any(observed.get(key) != value for key, value in previous.items()):
+            raise MatrixError("Preserve conflicting earlier observations")
+        command["observed_tests"] = observed
+        for case_id, row in result["cases"].items():
+            if graph.cases[case_id]["command_id"] != command["id"]:
+                continue
+            outcome = observed.get(row["test_id"], "missing")
+            status = "passed" if outcome == "pass" else outcome
+            if row.get("status") == "missing":
+                row["status"] = status
+            elif row.get("status") != status:
+                raise MatrixError("Reparse cannot replace an existing different case result")
+    states = {row["status"] for row in result["cases"].values()}
+    result["status"] = ("passed" if states == {"passed"} else
+                        "failed" if states & {"fail", "command_failed"} else "incomplete")
+    parser = Path(__file__).resolve()
+    result["observation_recovery"] = {
+        "kind": "retained_unittest_output_reparse", "executed_commands": False,
+        "original_receipt": {"path": str(source), "bytes": len(original_bytes),
+                             "sha256": sha256_bytes(original_bytes)},
+        "parser": {"path": str(parser), "sha256": sha256_bytes(parser.read_bytes())},
+    }
+    return result
 
 
 def parse_node_tap_events(raw: str) -> dict[str, str]:
@@ -1126,6 +1399,7 @@ def parser() -> argparse.ArgumentParser:
     subparsers = result.add_subparsers(dest="operation", required=True)
     subparsers.add_parser("fingerprints")
     subparsers.add_parser("validate")
+    subparsers.add_parser("inspect-bindings", help="Census stock source bindings without running tests")
     query = subparsers.add_parser("query")
     add_selection(query)
     query.add_argument("--evidence", action="append", type=Path)
@@ -1164,6 +1438,10 @@ def main(argv: list[str] | None = None) -> int:
         manifest = args.manifest
         if manifest is not None and not manifest.is_absolute():
             manifest = root / manifest
+        if args.operation == "inspect-bindings":
+            report = inspect_bindings(root, args.change, manifest)
+            print(json.dumps(report, indent=2, sort_keys=True))
+            return 1 if report["issue_cases"] else 0
         if manifest is None and not (change_root / "verification.json").is_file():
             if args.operation == "validate" and not parse_delta_specs(change_root):
                 print(json.dumps({

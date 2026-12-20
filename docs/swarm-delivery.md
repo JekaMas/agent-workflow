@@ -116,6 +116,12 @@ python3 -B .agents/workflow/scripts/swarm_observations.py "$native_rollout"
 For a plan with `final_holdout: true`, use `reserve-holdout --run-dir "$run"
 --packet "$packet"` before opening the held evaluation. The review names
 the `verifier`, `packet_sha256`, `verdict` and a `receipt` with `path` and
-`sha256`. Authenticate the verdict through the actual independent reviewer
+`sha256`. A held PASS also supplies `holdout_evaluation` naming
+`packet_sha256`, `reservation_sha256`, and `evaluator` and `result` file
+references. Bind the evaluator in `frame.files` without exposing held
+answers. The result JSON names the exact packet, reservation and evaluator
+SHA-256 and links separately observed `observations` by path and digest.
+See [evidence integrity](evidence-integrity.md) for scoped empirical and
+native-usage comparisons. Authenticate the verdict through the actual independent reviewer
 and retain that response. Packet consistency alone does not establish
 reviewer authorship or delivery authority.

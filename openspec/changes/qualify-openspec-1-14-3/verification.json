@@ -289,7 +289,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Existing consumer migration: All five artifact-writing routes contain the shared canonical-path guard; apply and verify preserve provenance safeguards; Claude resolves the same skills.",
-      "source_sha256": "3e026f50ca53296adec974265654b12531e06f34d9351a30bc834b2e5a6db09a"
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb"
     },
     {
       "id": "R2.P1.POSITIVE.02",
@@ -345,7 +345,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Existing consumer migration: Route inspection rejects that independently modified operation.",
-      "source_sha256": "3e026f50ca53296adec974265654b12531e06f34d9351a30bc834b2e5a6db09a"
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb"
     },
     {
       "id": "R2.P2.POSITIVE.01",
@@ -373,7 +373,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Drift: Domain text and exact shared gitlink survive repeat adoption.",
-      "source_sha256": "3e026f50ca53296adec974265654b12531e06f34d9351a30bc834b2e5a6db09a"
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb"
     },
     {
       "id": "R2.P2.NEGATIVE.02",
@@ -401,7 +401,7 @@
         "classification": "NO_TEST_DOUBLE"
       },
       "distinct_reason": "Drift: The updater refuses the conflict and preserves the edited bytes.",
-      "source_sha256": "3e026f50ca53296adec974265654b12531e06f34d9351a30bc834b2e5a6db09a"
+      "source_sha256": "06b8bcf03b91b46776180d94a272f30c5262e7ac8ab1ef9cdf57d8af39e624eb"
     },
     {
       "id": "R1.P1.NEGATIVE.03",
