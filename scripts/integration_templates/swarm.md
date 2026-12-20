@@ -9,6 +9,12 @@ implementer, and useful research or implementation lanes. Launch only authorized
 current-task workers and give each writer exact owned paths. They can share a
 checkout when those paths are disjoint and their actions do not interfere.
 
+For an explicitly requested multi-generation campaign with an authorized
+configured host, use `.agents/workflow/scripts/swarm_campaign.py` and the
+campaign configuration in the command reference. Review the exact host,
+resource bindings, ordinary verification and local merge selection before
+launch. Resume the same private run directory for exact retained work.
+
 Start from the task and exact evidence, not conversation history alone. Use
 `{{checks}}` for the actual project gate and `{{verification}}` for independent
 review. Freeze reproducible artifacts and evidence, retain failed attempts,

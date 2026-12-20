@@ -57,15 +57,15 @@ class SwarmGenerationTests(unittest.TestCase):
                 "objective": f"Compare {name} against the same recorded baseline",
                 "writes": [path], "effects": [effect or name], "resources": ["data"]}
 
-    def generation(self, name, proposals, previous=None, base=None):
+    def generation(self, name, proposals, previous=None, base=None, *, code=0):
         manifest = self.write(f"{name}-manifest.json", {
             "name": name, "base_revision": base or self.base, "previous": previous,
             "tracks": {"lexical": {"patience": 2}},
             "hypotheses": proposals, "resources": {"data": self.ref(self.resource)},
         })
         run_dir = self.root / name
-        self.cli("plan", run_dir, "--root", str(self.repo), "--manifest", str(manifest))
-        return run_dir
+        response = self.cli("plan", run_dir, "--root", str(self.repo), "--manifest", str(manifest), code=code)
+        return response if code else run_dir
 
     def reconcile(self, run_dir, results, *, code=0):
         path = self.write(f"{run_dir.name}-results.json", {"results": results})
@@ -75,12 +75,13 @@ class SwarmGenerationTests(unittest.TestCase):
         row = {"id": hypothesis, "status": status, "receipt": self.ref(receipt or self.comparison)}
         return row if decision is None else row | {"decision": decision}
 
-    def reviewed(self, proposal, path=None, *, evidence=()):
+    def reviewed(self, proposal, path=None, *, evidence=(), additional=()):
         key = proposal["id"]
         name = path or proposal["writes"][0]
         self.git("checkout", "-q", "--detach", self.base)
-        (self.repo / name).write_text(f"value = {key!r}\n")
-        self.git("add", name)
+        for changed in (name, *additional):
+            (self.repo / changed).write_text(f"value = {key!r}\n")
+        self.git("add", name, *additional)
         self.git("commit", "-qm", key)
         revision = self.git("rev-parse", "HEAD")
         identity = f"{key}-{Path(name).stem}"
@@ -89,7 +90,7 @@ class SwarmGenerationTests(unittest.TestCase):
             "base_revision": self.base, "change": "candidate", "implementer": proposal["owner"],
             "verifier": "retained-reviewer", "frame": {"name": "matched scope", "files": [str(self.resource)]},
             "lanes": [{"id": "build", "owner": proposal["owner"], "worktree": ".",
-                       "writes": [name]}],
+                       "writes": [name, *additional]}],
         })
         flow.plan(self.repo, manifest, run_dir)
         packet = flow.freeze(run_dir, revision, [str(self.comparison), *map(str, evidence)])
@@ -164,6 +165,61 @@ class SwarmGenerationTests(unittest.TestCase):
         invalid = self.reconcile(run, [self.result("trial", "positive", valid, other)], code=2)
         self.assertIn("exact comparison receipt", invalid["reason"])
         self.assertFalse((run / "result.json").exists())
+
+    def overlapping_previous(self):
+        one = self.proposal("one", "a.py", "shared")
+        two = self.proposal("two", "b.py", "shared")
+        independent = self.proposal("independent", "c.py")
+        first = self.generation("first", [one, two, independent])
+        reviews = {proposal["id"]: self.reviewed(proposal) for proposal in (one, two, independent)}
+        prior = self.reconcile(first, [self.result(key, "positive", review)
+                                       for key, (_, review) in reviews.items()])
+        combined = self.proposal("combined", "a.py", "shared") | {
+            "writes": ["a.py", "b.py"], "combines": [reviews[key][0] for key in ("one", "two")],
+        }
+        return self.ref(Path(prior["path"])), combined, reviews
+
+    def test_combined_review_can_queue_exact_overlapping_predecessors(self):
+        prior, combined, reviews = self.overlapping_previous()
+        run = self.generation("composition", [combined], prior)
+        evidence = [Path(reviews[key][1]["path"]) for key in ("one", "two")]
+        revision, reviewed = self.reviewed(combined, evidence=evidence, additional=("b.py",))
+        result = self.reconcile(run, [self.result("combined", "positive", reviewed)])
+        self.assertEqual([revision], [row["revision"] for row in result["merge_queue"]])
+        self.assertCountEqual(combined["combines"], result["merge_queue"][0]["combines"])
+        self.assertEqual([], result["combined_review"])
+        self.assertEqual([reviews["independent"][0]], [row["revision"] for row in result["pending_integrations"]])
+
+    def test_combination_cannot_replace_predecessors_without_review_and_scope(self):
+        prior, combined, reviews = self.overlapping_previous()
+        result = self.generation("omitted-scope", [combined | {"writes": ["a.py"]}], prior, code=2)
+        self.assertIn("own the predecessor paths and effects", result["reason"])
+        result = self.generation("wrong-revision", [combined | {"combines": [reviews["independent"][0]]}],
+                                 prior, code=2)
+        self.assertIn("unintegrated prior pending candidate", result["reason"])
+        result = self.generation("malformed", [combined | {"combines": ["abbrev"]}], prior, code=2)
+        self.assertIn("full Git commit identity", result["reason"])
+
+        run = self.generation("composition", [combined], prior)
+        evidence = [Path(reviews["one"][1]["path"])]
+        _, reviewed = self.reviewed(combined, evidence=evidence, additional=("b.py",))
+        result = self.reconcile(run, [self.result("combined", "positive", reviewed)], code=2)
+        self.assertIn("bind the exact prior candidate decisions", result["reason"])
+        self.assertFalse((run / "result.json").exists())
+
+    def test_overlapping_current_candidates_keep_carried_alternatives(self):
+        prior, combined, reviews = self.overlapping_previous()
+        competing = self.proposal("competing", "a.py", "shared")
+        run = self.generation("composition", [combined, competing], prior)
+        evidence = [Path(reviews[key][1]["path"]) for key in ("one", "two")]
+        _, approved = self.reviewed(combined, evidence=evidence, additional=("b.py",))
+        _, alternative = self.reviewed(competing)
+        result = self.reconcile(run, [self.result("combined", "positive", approved),
+                                      self.result("competing", "positive", alternative)])
+        self.assertEqual([], result["merge_queue"])
+        self.assertEqual(2, len(result["combined_review"]))
+        self.assertCountEqual([revision for revision, _ in reviews.values()],
+                              [row["revision"] for row in result["pending_integrations"]])
 
     def test_review_cannot_override_an_explicitly_ineligible_tradeoff(self):
         proposal = self.proposal("tradeoff")

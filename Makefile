@@ -4,6 +4,7 @@ check:
 	python3 -B -m unittest scripts.test_swarm_integration scripts.test_swarm_flow scripts.test_swarm_observations -v
 	python3 -B -m unittest scripts.test_comparison_receipt scripts.test_unittest_observation -v
 	python3 -B -m unittest scripts.test_swarm_generations -v
+	python3 -B -m unittest scripts.test_swarm_campaign scripts.test_swarm_campaign_host scripts.test_swarm_campaign_git -v
 	python3 -B scripts/test_evidence_graph_check.py
 	python3 -B scripts/test_portable_policies.py
 	python3 -B scripts/test_full_lifecycle.py

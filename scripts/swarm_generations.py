@@ -78,7 +78,25 @@ def previous_result(root, common, source):
     return data, ref
 
 
-def configuration(root, manifest):
+def combined_predecessors(root, base, previous, combines, writes, effects):
+    eligible = {row["revision"]: row for group in ("pending_integrations", "combined_review")
+                for row in previous.get(group, [])}
+    owners = [Path(path) for path in writes]
+    predecessors = []
+    for revision in combines:
+        flow.commit(root, revision)
+        predecessor = eligible.get(revision)
+        if predecessor is None or flow.git(root, "merge-base", revision, base) == revision:
+            raise flow.FlowError("A combined hypothesis must name an unintegrated prior pending candidate")
+        if (not set(predecessor["effects"]) <= set(effects)
+                or any(not any(Path(path).is_relative_to(owner) for owner in owners)
+                       for path in predecessor["paths"])):
+            raise flow.FlowError(f"The combined hypothesis must own the predecessor paths and effects: {revision}")
+        predecessors.append(predecessor)
+    return predecessors
+
+
+def configuration(root, manifest, lineage, previous):
     tracks = config_map(manifest["tracks"], "tracks", required=True)
     for key, settings in tracks.items():
         limit = settings.get("patience")
@@ -101,9 +119,14 @@ def configuration(root, manifest):
         effects = flow.paths(item.get("effects", []), "effects", empty=True)
         for effect in effects:
             identifier(effect, "effect scope")
-        hypotheses[key] = {"track": track, "owner": flow.text(item["owner"], "owner"),
-                           "objective": flow.text(item["objective"], "objective"),
-                           "writes": writes, "effects": effects, "resources": reuse}
+        hypothesis = {"track": track, "owner": flow.text(item["owner"], "owner"),
+                      "objective": flow.text(item["objective"], "objective"),
+                      "writes": writes, "effects": effects, "resources": reuse}
+        if "combines" in item:
+            combines = flow.paths(item["combines"], "combined prior revisions")
+            combined_predecessors(root, lineage["base_revision"], previous, combines, writes, effects)
+            hypothesis["combines"] = combines
+        hypotheses[key] = hypothesis
     if not hypotheses:
         raise flow.FlowError("Declare at least one hypothesis")
     return tracks, resources, hypotheses
@@ -125,8 +148,8 @@ def lineage_for(root, common, manifest):
 def plan(root, run_dir, manifest_path):
     root, common = flow.checkout(root)
     manifest, source = flow.read_bound(manifest_path.resolve(strict=True))
-    lineage, _ = lineage_for(root, common, manifest)
-    tracks, inputs, hypotheses = configuration(root, manifest)
+    lineage, previous = lineage_for(root, common, manifest)
+    tracks, inputs, hypotheses = configuration(root, manifest, lineage, previous)
     resources = {key: bound_ref(root, ref) for key, ref in inputs.items()}
 
     run_dir.mkdir(mode=0o700)
@@ -154,7 +177,7 @@ def load_plan(run_dir):
         raise flow.FlowError("Archived generation manifest does not match the submitted input")
     original = read_ref(data["snapshot"])
     lineage, previous = lineage_for(root, common, original)
-    tracks, resources, hypotheses = configuration(root, original)
+    tracks, resources, hypotheses = configuration(root, original, lineage, previous)
     declarations = {key: {field: value[field] for field in ("path", "sha256")}
                     for key, value in data["resources"].items()}
     expected = lineage | {"tracks": tracks, "hypotheses": hypotheses}
@@ -205,7 +228,7 @@ def require_eligible_comparison(root, reference, bound):
         raise flow.FlowError("The reviewed tradeoff must reproduce from its current paired inputs")
 
 
-def accepted_candidate(root, generation, item, comparison, decision_ref):
+def accepted_candidate(root, generation, item, comparison, decision_ref, previous):
     saved = read_ref(decision_ref)
     run_dir = Path(decision_ref["resolved_path"]).parent
     plan_data, _, packet, packet_ref = flow.load_packet(run_dir, Path(saved["packet"]["path"]))
@@ -217,7 +240,8 @@ def accepted_candidate(root, generation, item, comparison, decision_ref):
     if packet_ref != saved["packet"] or identity(comparison) not in map(identity, packet["evidence"]):
         raise flow.FlowError("Candidate review did not bind the exact comparison receipt")
     frame = set(map(identity, plan_data["frame"]["files"]))
-    require_eligible_comparison(root, comparison, frame | set(map(identity, packet["evidence"])))
+    bound = frame | set(map(identity, packet["evidence"]))
+    require_eligible_comparison(root, comparison, bound)
     if any(identity(generation["resources"][key]) not in frame for key in item["resources"]):
         raise flow.FlowError("Candidate review did not bind its declared reused resources")
     observed = flow.decide(run_dir, Path(packet_ref["path"]), Path(saved["review"]["path"]))
@@ -228,8 +252,19 @@ def accepted_candidate(root, generation, item, comparison, decision_ref):
     owners = [Path(path) for path in item["writes"]]
     if not changes or any(not any(Path(path).is_relative_to(owner) for owner in owners) for path in changes):
         raise flow.FlowError("Reviewed candidate must change only paths owned by its hypothesis")
-    return {"revision": candidate, "base_revision": generation["base_revision"],
-            "decision": decision_ref, "paths": changes, "effects": item["effects"]}
+    result = {"revision": candidate, "base_revision": generation["base_revision"],
+              "decision": decision_ref, "paths": changes, "effects": item["effects"]}
+    combines = item.get("combines", [])
+    if combines:
+        predecessors = combined_predecessors(root, generation["base_revision"], previous,
+                                             combines, item["writes"], item["effects"])
+        if candidate in combines or any(not conflict(result, earlier) for earlier in predecessors):
+            raise flow.FlowError("A combined candidate must be a fresh revision overlapping each predecessor")
+        reviews = [ref for earlier in predecessors for ref in earlier.get("reviews") or [earlier["decision"]]]
+        if any(identity(ref) not in bound for ref in reviews) or flow.unchanged(reviews):
+            raise flow.FlowError("Combined review must bind the exact prior candidate decisions")
+        result["combines"] = combines
+    return result
 
 
 def track_actions(generation, observed, previous, complete):
@@ -269,11 +304,16 @@ def merge_plan(candidates, carried):
         entry["hypotheses"].append(item["hypothesis"])
         entry["reviews"].append(item["decision"])
         entry["effects"] = sorted(set(entry["effects"]) | set(item["effects"]))
+        if "combines" in item:
+            entry["combines"] = sorted(set(entry.get("combines", [])) | set(item["combines"]))
     entries = sorted(unique.values(), key=lambda row: row["revision"])
     queue, blocked = [], []
     for entry in entries:
-        overlaps = [other["revision"] for other in [*entries, *carried]
-                    if other["revision"] != entry["revision"] and conflict(entry, other)]
+        combines = set(entry.get("combines", []))
+        overlaps = [other["revision"] for other in entries if other["revision"] != entry["revision"]
+                    and (conflict(entry, other) or combines.intersection(other.get("combines", [])))]
+        overlaps.extend(other["revision"] for other in carried
+                        if other["revision"] not in combines and conflict(entry, other))
         if overlaps:
             blocked.append(entry | {"overlaps": sorted(set(overlaps))})
         else:
@@ -320,7 +360,7 @@ def reconcile(run_dir, results_path):
                 status = "awaiting_review"
             else:
                 decision = bound_ref(root, row["decision"])
-                candidate = accepted_candidate(root, generation, item, receipt, decision)
+                candidate = accepted_candidate(root, generation, item, receipt, decision, previous)
                 candidates.append(candidate | {"hypothesis": key})
         observed[key] = {"status": status, "declared_status": row["status"], "receipt": receipt}
     complete = len(observed) == len(generation["hypotheses"]) and all(
@@ -329,6 +369,8 @@ def reconcile(run_dir, results_path):
     queue, combined = merge_plan(candidates, pending)
     if not complete:
         queue, combined = [], []
+    superseded = {revision for row in queue for revision in row.get("combines", [])}
+    pending = [row for row in pending if row["revision"] not in superseded]
     snapshot = retain_input(run_dir, f"results-{source_ref['sha256']}.input.json", source_ref)
     outcome = {"state": "complete" if complete else "partial", "name": generation["name"],
                "lineage": generation["lineage"], "git_common_dir": str(common),

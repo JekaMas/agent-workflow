@@ -161,3 +161,57 @@ prospect. A declared patience threshold counts completed no-gain generations
 per track. An incomplete or failed execution has its own repair or data action.
 After `diagnose`, identify the changed mechanism, new evidence or material
 resource before authorizing another research cycle.
+
+### Run the complete campaign
+
+Use `scripts/swarm_campaign.py --root REPO --config CONFIG --run-dir PRIVATE_RUN`
+to execute the coordinator loop. Use a private directory outside the target
+checkout and its Git metadata. Run the same invocation to resume an exact
+campaign. A started host attempt without a terminal remains visible for
+inspection. Completed exact jobs are read back without another call.
+
+A campaign configuration has `schema_version: 1`, an exact `goal` and
+`change`, names for `coordinator` and a distinct `reviewer`, a
+`researchers` allowlist and an explicit `parallelism`. It includes
+`host_argv` and the project's exact combined `verify_argv` commands as
+JSON argv arrays. Bind adapter scripts and settings such as a roles file in
+`host_inputs`, and optional named reusable sources in `resources`, by their
+path and SHA-256. `timeout_seconds` and `generation_limit` are optional named
+limits. An optional `merge_branch` must be the checked-out clean local
+target. If it is omitted, the command stops at an independently reviewed
+integration checkout for the caller to handle. The runner never pushes.
+
+For the built-in Codex host, use this argv form:
+
+```text
+["python3", "-B", "/absolute/shared/scripts/swarm_codex_host.py",
+ "--codex", "/absolute/codex", "--roles", "/absolute/roles.json"]
+```
+
+The roles file maps each of `coordinator`, `researcher`, `reviewer` and
+`integration` to an object with optional `model` and `reasoning_effort`.
+The adapter uses that Codex installation's current authentication and normal
+configuration. Research gets a writable isolated worktree. The coordinator
+and reviewers use read-only native runs. The adapter retains the complete
+native request, stream, terminal and answer without an artificial context or
+generation cap.
+
+A configured host receives two final positional arguments for a job request
+and a reply file. Each completed reply echoes its exact `role` and `job`.
+A governing stop is an exact echoed `policy_halt` result or host exit 77.
+Its first evidence remains visible and queued work is not dispatched after
+the stop. An optional `host_evidence` array binds exact nested files under
+the private attempt directory.
+
+The coordinator proposes hypotheses, then receives the reconciled generation.
+When carried positives overlap, a new joint hypothesis can declare
+`combines` with their exact revisions. The joint scope must cover the old
+candidates and the new review binds their previous decisions. The campaign
+stages in a disposable checkout, then verifies and independently reviews that
+exact checkout before advancing the selected target. After a track reaches
+its declared patience and reports `diagnose`, the runner requires a changed
+objective and a bound resource with new bytes for that track before dispatch
+can continue. The workflow broadens no declared permissions or spending authority.
+
+See the [Codex non-interactive interface](https://learn.chatgpt.com/docs/non-interactive-mode)
+for native CLI configuration and output.

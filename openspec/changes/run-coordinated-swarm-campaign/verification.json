@@ -1,0 +1,638 @@
+{
+  "schema_version": 2,
+  "change": "run-coordinated-swarm-campaign",
+  "requirements": [
+    {
+      "id": "W1",
+      "capability": "adaptive-development-workflow",
+      "title": "An authorized coordinator drives successive swarm generations",
+      "fingerprint": "68308d0469302f21f88ade15072f4c7406988298cf0a111ca799fa65c8b2d2ed"
+    },
+    {
+      "id": "W2",
+      "capability": "adaptive-development-workflow",
+      "title": "Campaign integration preserves exact reviewed positive work",
+      "fingerprint": "ca9d1372ce37f4e3ef4d1e5754a95524976f83f616fb7b16d43b0743d2baa6f2"
+    }
+  ],
+  "properties": [
+    {
+      "id": "W1.P1",
+      "requirement_id": "W1",
+      "statement": "An authorized coordinator drives successive swarm generations",
+      "owner": "scripts/swarm_campaign.py",
+      "oracle": "Declared process, Git revision and retained evidence identities",
+      "scenarios": [
+        "Campaign jobs preserve authorization and terminal evidence"
+      ],
+      "source_globs": [
+        "scripts/swarm_campaign.py",
+        "scripts/test_swarm_campaign.py"
+      ]
+    },
+    {
+      "id": "W1.P2",
+      "requirement_id": "W1",
+      "statement": "An authorized coordinator drives successive swarm generations",
+      "owner": "scripts/swarm_campaign_host.py",
+      "oracle": "Declared process, Git revision and retained evidence identities",
+      "scenarios": [
+        "Campaign jobs preserve authorization and terminal evidence"
+      ],
+      "source_globs": [
+        "scripts/swarm_campaign_host.py",
+        "scripts/test_swarm_campaign_host.py"
+      ]
+    },
+    {
+      "id": "W2.P3",
+      "requirement_id": "W2",
+      "statement": "Campaign integration preserves exact reviewed positive work",
+      "owner": "scripts/swarm_campaign.py",
+      "oracle": "Declared process, Git revision and retained evidence identities",
+      "scenarios": [
+        "Integration merges only verified candidates under the recorded scope"
+      ],
+      "source_globs": [
+        "scripts/swarm_campaign.py",
+        "scripts/test_swarm_campaign.py"
+      ]
+    },
+    {
+      "id": "W2.P4",
+      "requirement_id": "W2",
+      "statement": "Campaign integration preserves exact reviewed positive work",
+      "owner": "scripts/swarm_campaign_git.py",
+      "oracle": "Declared process, Git revision and retained evidence identities",
+      "scenarios": [
+        "Integration merges only verified candidates under the recorded scope"
+      ],
+      "source_globs": [
+        "scripts/swarm_campaign_git.py",
+        "scripts/test_swarm_campaign_git.py"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "W1.P1.POSITIVE.01",
+      "property_id": "W1.P1",
+      "polarity": "positive",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "runs generations and merges both reviewed positives",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_runs_generations_and_merges_both_reviewed_positives",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P1.NEGATIVE.01",
+      "property_id": "W1.P1",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "governing refusal retains results and stops new dispatch",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_governing_refusal_retains_results_and_stops_new_dispatch",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P1.NEGATIVE.02",
+      "property_id": "W1.P1",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "target and host input mismatch do not launch further jobs",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_target_and_host_input_mismatch_do_not_launch_further_jobs",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P1.NEGATIVE.03",
+      "property_id": "W1.P1",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "diagnosed track cannot repeat an unchanged hypothesis",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_diagnosed_track_cannot_repeat_an_unchanged_hypothesis",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P1.NEGATIVE.04",
+      "property_id": "W1.P1",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "changed completed evidence refuses readback without redispatch",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_completed_evidence_refuses_readback_without_redispatch",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P1.NEGATIVE.05",
+      "property_id": "W1.P1",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "changed worker comparison refuses completed readback",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_worker_comparison_refuses_completed_readback",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P2.POSITIVE.01",
+      "property_id": "W1.P2",
+      "polarity": "positive",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "native adapter preserves full prompt and role arguments",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_adapter_preserves_full_prompt_and_role_arguments",
+      "command_id": "test_swarm_campaign_host",
+      "source_path": "scripts/test_swarm_campaign_host.py",
+      "source_sha256": "201edc98694f30866857bf9102716a8b3e79699d3d211aa3f69536ae6dbee41f",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_host.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P2.NEGATIVE.01",
+      "property_id": "W1.P2",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "native stream edits invalidate resume without dispatch",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_stream_edits_invalidate_resume_without_dispatch",
+      "command_id": "test_swarm_campaign_host",
+      "source_path": "scripts/test_swarm_campaign_host.py",
+      "source_sha256": "201edc98694f30866857bf9102716a8b3e79699d3d211aa3f69536ae6dbee41f",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_host.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W1.P2.NEGATIVE.02",
+      "property_id": "W1.P2",
+      "polarity": "negative",
+      "scenario": "Campaign jobs preserve authorization and terminal evidence",
+      "scenario_fingerprint": "d9b8e61040cb9e32897a7a9438e98c47501660a19f3a3b40c7b6eef08606e850",
+      "setup": "governing native failure remains a typed stop on replay",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_governing_native_failure_remains_a_typed_stop_on_replay",
+      "command_id": "test_swarm_campaign_host",
+      "source_path": "scripts/test_swarm_campaign_host.py",
+      "source_sha256": "201edc98694f30866857bf9102716a8b3e79699d3d211aa3f69536ae6dbee41f",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_host.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W2.P3.POSITIVE.01",
+      "property_id": "W2.P3",
+      "polarity": "positive",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "joint result supersedes only the reviewed overlapping predecessors",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_joint_result_supersedes_only_the_reviewed_overlapping_predecessors",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W2.P3.NEGATIVE.01",
+      "property_id": "W2.P3",
+      "polarity": "negative",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "combined review refusal preserves original checkout",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_combined_review_refusal_preserves_original_checkout",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W2.P3.NEGATIVE.02",
+      "property_id": "W2.P3",
+      "polarity": "negative",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "staging requires no target branch authority",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_staging_requires_no_target_branch_authority",
+      "command_id": "test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Host or Codex provider process in the controlled local fixture",
+        "allowed_proof": "Exact process protocol, rejection/replay and real local Git lifecycle",
+        "forbidden_claims": [
+          "A live provider call, semantic model quality or external publication"
+        ]
+      }
+    },
+    {
+      "id": "W2.P4.POSITIVE.01",
+      "property_id": "W2.P4",
+      "polarity": "positive",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "research capture and local merge are exact and repeatable",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_research_capture_and_local_merge_are_exact_and_repeatable",
+      "command_id": "test_swarm_campaign_git",
+      "source_path": "scripts/test_swarm_campaign_git.py",
+      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_git.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "W2.P4.NEGATIVE.01",
+      "property_id": "W2.P4",
+      "polarity": "negative",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "advanced target is never overwritten",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_advanced_target_is_never_overwritten",
+      "command_id": "test_swarm_campaign_git",
+      "source_path": "scripts/test_swarm_campaign_git.py",
+      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_git.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "W2.P4.NEGATIVE.02",
+      "property_id": "W2.P4",
+      "polarity": "negative",
+      "scenario": "Integration merges only verified candidates under the recorded scope",
+      "scenario_fingerprint": "5d8cb4dbb33809e9dfc440823b7e8f86b2474a268c9fdfe23ec892657f62a329",
+      "setup": "actual merge conflict and dirty target are preserved",
+      "observable": "Exact status, retained input and selected Git or process effect",
+      "red_expectation": "An unauthorized effect occurs or the exact valid workflow fails",
+      "green_expectation": "The selected workflow and retained evidence satisfy the named assertion",
+      "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_actual_merge_conflict_and_dirty_target_are_preserved",
+      "command_id": "test_swarm_campaign_git",
+      "source_path": "scripts/test_swarm_campaign_git.py",
+      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_git.py",
+        "openspec/changes/run-coordinated-swarm-campaign/specs/**"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "test_swarm_campaign",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_campaign_host",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign_host"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "test_swarm_campaign_git",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign_git"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    }
+  ]
+}

@@ -14,6 +14,12 @@ pinned procedure and runner. In other projects, this skill can guide authorized
 coordination without switching the native OpenSpec schema or project evidence
 runner.
 
+For a requested multi-generation campaign with a configured, authorized
+host, use the pinned `scripts/swarm_campaign.py` command described in the
+swarm procedure. Use the exact approved resource scope, project verification,
+and explicit local integration selection. Reuse the original private run
+directory when continuing the same campaign.
+
 1. Open the current OpenSpec status and apply instructions, verify the change
    contract, and keep its tasks as the sole checklist. Use separate owned lanes
    where parallel exploration or implementation is useful. Declare the

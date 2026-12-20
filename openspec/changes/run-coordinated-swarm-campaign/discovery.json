@@ -1,0 +1,206 @@
+{
+  "schema_version": 1,
+  "change": "run-coordinated-swarm-campaign",
+  "scope": {
+    "property_ids": [
+      "W1.P1",
+      "W1.P2",
+      "W2.P3",
+      "W2.P4"
+    ],
+    "test_ids": [
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_runs_generations_and_merges_both_reviewed_positives",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_governing_refusal_retains_results_and_stops_new_dispatch",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_target_and_host_input_mismatch_do_not_launch_further_jobs",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_diagnosed_track_cannot_repeat_an_unchanged_hypothesis",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_completed_evidence_refuses_readback_without_redispatch",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_worker_comparison_refuses_completed_readback",
+      "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_adapter_preserves_full_prompt_and_role_arguments",
+      "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_stream_edits_invalidate_resume_without_dispatch",
+      "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_governing_native_failure_remains_a_typed_stop_on_replay",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_joint_result_supersedes_only_the_reviewed_overlapping_predecessors",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_combined_review_refusal_preserves_original_checkout",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_staging_requires_no_target_branch_authority",
+      "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_research_capture_and_local_merge_are_exact_and_repeatable",
+      "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_advanced_target_is_never_overwritten",
+      "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_actual_merge_conflict_and_dirty_target_are_preserved"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "scope-1",
+      "question": "Where is the scoped behavior checked?",
+      "property_ids": [
+        "W1.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_runs_generations_and_merges_both_reviewed_positives",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_governing_refusal_retains_results_and_stops_new_dispatch",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_target_and_host_input_mismatch_do_not_launch_further_jobs",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_diagnosed_track_cannot_repeat_an_unchanged_hypothesis",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_completed_evidence_refuses_readback_without_redispatch",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_worker_comparison_refuses_completed_readback"
+      ],
+      "disposition": "current_change",
+      "rationale": "Identified actual entry, data and owning checks.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "outcome": "Direct source and focused checks of the scoped behavior.",
+          "results": [
+            {
+              "path": "scripts/swarm_campaign.py",
+              "classification": "change_candidate",
+              "reason": "An authorized coordinator drives successive swarm generations"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "reason": "No active JetBrains AI entitlement on this host.",
+          "outcome": "Used exact source."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "reason": "No qualified index for the isolated branch.",
+          "outcome": "Used exact source."
+        }
+      ]
+    },
+    {
+      "id": "scope-2",
+      "question": "Where is the scoped behavior checked?",
+      "property_ids": [
+        "W1.P2"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_adapter_preserves_full_prompt_and_role_arguments",
+        "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_native_stream_edits_invalidate_resume_without_dispatch",
+        "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_governing_native_failure_remains_a_typed_stop_on_replay"
+      ],
+      "disposition": "current_change",
+      "rationale": "Identified actual entry, data and owning checks.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "outcome": "Direct source and focused checks of the scoped behavior.",
+          "results": [
+            {
+              "path": "scripts/swarm_campaign_host.py",
+              "classification": "change_candidate",
+              "reason": "An authorized coordinator drives successive swarm generations"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "reason": "No active JetBrains AI entitlement on this host.",
+          "outcome": "Used exact source."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "An authorized coordinator drives successive swarm generations",
+          "reason": "No qualified index for the isolated branch.",
+          "outcome": "Used exact source."
+        }
+      ]
+    },
+    {
+      "id": "scope-3",
+      "question": "Where is the scoped behavior checked?",
+      "property_ids": [
+        "W2.P3"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_joint_result_supersedes_only_the_reviewed_overlapping_predecessors",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_combined_review_refusal_preserves_original_checkout",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_staging_requires_no_target_branch_authority"
+      ],
+      "disposition": "current_change",
+      "rationale": "Identified actual entry, data and owning checks.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "outcome": "Direct source and focused checks of the scoped behavior.",
+          "results": [
+            {
+              "path": "scripts/swarm_campaign.py",
+              "classification": "change_candidate",
+              "reason": "Campaign integration preserves exact reviewed positive work"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "reason": "No active JetBrains AI entitlement on this host.",
+          "outcome": "Used exact source."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "reason": "No qualified index for the isolated branch.",
+          "outcome": "Used exact source."
+        }
+      ]
+    },
+    {
+      "id": "scope-4",
+      "question": "Where is the scoped behavior checked?",
+      "property_ids": [
+        "W2.P4"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_research_capture_and_local_merge_are_exact_and_repeatable",
+        "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_advanced_target_is_never_overwritten",
+        "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_actual_merge_conflict_and_dirty_target_are_preserved"
+      ],
+      "disposition": "current_change",
+      "rationale": "Identified actual entry, data and owning checks.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "outcome": "Direct source and focused checks of the scoped behavior.",
+          "results": [
+            {
+              "path": "scripts/swarm_campaign_git.py",
+              "classification": "change_candidate",
+              "reason": "Campaign integration preserves exact reviewed positive work"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "reason": "No active JetBrains AI entitlement on this host.",
+          "outcome": "Used exact source."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Campaign integration preserves exact reviewed positive work",
+          "reason": "No qualified index for the isolated branch.",
+          "outcome": "Used exact source."
+        }
+      ]
+    }
+  ]
+}
