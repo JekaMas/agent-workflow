@@ -125,3 +125,39 @@ See [evidence integrity](evidence-integrity.md) for scoped empirical and
 native-usage comparisons. Authenticate the verdict through the actual independent reviewer
 and retain that response. Packet consistency alone does not establish
 reviewer authorship or delivery authority.
+
+## Successive generations
+
+The coordinator reads the current evidence, gives each researcher one testable
+hypothesis with a falsifier, and chooses exact resources and owners. A named
+hypothesis should distinguish a new mechanism or source from a repeated run.
+Keep the current-generation instructions compact and retain the full source
+and failed runs where authorized readers can inspect them.
+
+Use `scripts/swarm_generations.py plan --root REPO --run-dir NEW --manifest FILE`.
+The manifest names `name`, `base_revision`, a `tracks` object with optional
+per-track `patience`, and hypotheses with `id`, `track`, `owner`, `objective`,
+`writes`, `effects` and `resources`. Declare named reusable files in the
+top-level `resources` object by path and SHA-256. For a later generation bind
+the preceding completed `result.json` in `previous` by path and SHA-256.
+
+Use `reconcile --run-dir RUN --results FILE`, where each result names its
+hypothesis ID, `status`, and a path-and-SHA receipt. The statuses are
+`positive`, `no_gain`, `blocked`, and `failed`. A positive also needs the
+exact independently accepted `swarm_flow` decision. Use the active host's
+authorized collaboration to dispatch the planned assignments. The tool records
+partial results, exact and stale reuse, next actions and integration candidates.
+
+Stage every revision in `merge_queue` on an isolated integration branch from
+the recorded baseline. Compatible paths can still interact through dependent
+behavior, so run the ordinary combined checks and reuse unaffected receipts.
+Candidates in `combined_review` need a newly evaluated and independently
+reviewed combined candidate. A carried candidate with a changed integration
+baseline needs a current binding. Promote the verified branch through the
+project's normal merge route. A queue or receipt grants no new authority.
+
+Use the `tracks` actions to decide whether another generation has a useful
+prospect. A declared patience threshold counts completed no-gain generations
+per track. An incomplete or failed execution has its own repair or data action.
+After `diagnose`, identify the changed mechanism, new evidence or material
+resource before authorizing another research cycle.

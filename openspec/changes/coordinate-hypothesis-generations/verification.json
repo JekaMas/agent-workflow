@@ -1,0 +1,300 @@
+{
+  "schema_version": 2,
+  "change": "coordinate-hypothesis-generations",
+  "requirements": [
+    {
+      "id": "C1",
+      "capability": "adaptive-development-workflow",
+      "title": "Research generations retain exact assignments and integration decisions",
+      "fingerprint": "c4e12951e670accca9961b7c8d0dcf33743ea6f5a0ffe76d228d9ce58009b062"
+    },
+    {
+      "id": "C2",
+      "capability": "adaptive-development-workflow",
+      "title": "Classification tradeoffs expose costs and preserved successes",
+      "fingerprint": "55b1ff1ff9f3236316cc1e5f27b29fa5dca4030d4a105396285dbb4d0137ffe0"
+    }
+  ],
+  "properties": [
+    {
+      "id": "C1.P1",
+      "requirement_id": "C1",
+      "statement": "Research generations retain exact assignments and integration decisions",
+      "owner": "scripts/swarm_generations.py",
+      "oracle": "Named deterministic tool observation",
+      "source_globs": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py"
+      ],
+      "scenarios": [
+        "A generation carries forward independently supported work"
+      ]
+    },
+    {
+      "id": "C2.P1",
+      "requirement_id": "C2",
+      "statement": "Classification tradeoffs expose costs and preserved successes",
+      "owner": "scripts/comparison_receipt.py",
+      "oracle": "Named deterministic tool observation",
+      "source_globs": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py"
+      ],
+      "scenarios": [
+        "A measured change meets its scoped benefit and retention guards"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "C1.P1.POSITIVE.01",
+      "property_id": "C1.P1",
+      "polarity": "positive",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "reviewed compatible candidates are queued and overlap needs combined review",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reviewed_compatible_candidates_are_queued_and_overlap_needs_combined_review",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C1.P1.POSITIVE.02",
+      "property_id": "C1.P1",
+      "polarity": "positive",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "tradeoff queues only after exact paired result and review reproduce",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_queues_only_after_exact_paired_result_and_review_reproduce",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C1.P1.NEGATIVE.03",
+      "property_id": "C1.P1",
+      "polarity": "negative",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "patience counts completed no gain generations not failures",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_patience_counts_completed_no_gain_generations_not_failures",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C1.P1.NEGATIVE.04",
+      "property_id": "C1.P1",
+      "polarity": "negative",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "reanchoring does not rewrite the submitted plan",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reanchoring_does_not_rewrite_the_submitted_plan",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C1.P1.NEGATIVE.05",
+      "property_id": "C1.P1",
+      "polarity": "negative",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "tradeoff rejects stale or unbound embedded comparison inputs",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_rejects_stale_or_unbound_embedded_comparison_inputs",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C1.P1.NEGATIVE.06",
+      "property_id": "C1.P1",
+      "polarity": "negative",
+      "scenario": "A generation carries forward independently supported work",
+      "scenario_fingerprint": "a91676d420aa03a77f8a0bebcb77ddf5e0e9fb28719bc0d046a0c8f8e6400f0c",
+      "setup": "incomplete shared comparisons cannot queue without a tradeoff",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_incomplete_shared_comparisons_cannot_queue_without_a_tradeoff",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "invalidation_dependencies": [
+        "scripts/swarm_generations.py",
+        "scripts/test_swarm_generations.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "29534f3748bcbb9a380f451f405e8e57dab26f98613f8a96d3b31150e456fd4a",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C2.P1.POSITIVE.01",
+      "property_id": "C2.P1",
+      "polarity": "positive",
+      "scenario": "A measured change meets its scoped benefit and retention guards",
+      "scenario_fingerprint": "04b9df385ccb1de2e12bee33b26dd118c2f8e0603516c6de0336f6dceb870a4f",
+      "setup": "three recovered findings can justify one false positive",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_three_recovered_findings_can_justify_one_false_positive",
+      "command_id": "scripts.test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C2.P1.NEGATIVE.02",
+      "property_id": "C2.P1",
+      "polarity": "negative",
+      "scenario": "A measured change meets its scoped benefit and retention guards",
+      "scenario_fingerprint": "04b9df385ccb1de2e12bee33b26dd118c2f8e0603516c6de0336f6dceb870a4f",
+      "setup": "unadjudicated changes and abstentions are not free",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_unadjudicated_changes_and_abstentions_are_not_free",
+      "command_id": "scripts.test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "C2.P1.NEGATIVE.03",
+      "property_id": "C2.P1",
+      "polarity": "negative",
+      "scenario": "A measured change meets its scoped benefit and retention guards",
+      "scenario_fingerprint": "04b9df385ccb1de2e12bee33b26dd118c2f8e0603516c6de0336f6dceb870a4f",
+      "setup": "positive net gain can still fail incumbent retention",
+      "observable": "Reproducible exact result of the selected receipt or observation",
+      "red_expectation": "An incompatible frame/guard breaches the contract or a valid observation is lost",
+      "green_expectation": "The scoped assertion qualifies the recorded outcome",
+      "test_id": "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_positive_net_gain_can_still_fail_incumbent_retention",
+      "command_id": "scripts.test_comparison_receipt",
+      "source_path": "scripts/test_comparison_receipt.py",
+      "invalidation_dependencies": [
+        "scripts/comparison_receipt.py",
+        "scripts/test_comparison_receipt.py",
+        "openspec/changes/coordinate-hypothesis-generations/specs/**"
+      ],
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "scripts.test_swarm_generations",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_generations"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 120,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_comparison_receipt",
+      "runner": "python-unittest",
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_comparison_receipt"
+      ],
+      "cwd": ".",
+      "env": {},
+      "timeout_seconds": 120,
+      "authority": "local"
+    }
+  ]
+}

@@ -369,7 +369,7 @@
       "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
       "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
       "state": "implemented",
-      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
       "invalidation_dependencies": [
         "scripts/comparison_receipt.py",
         "scripts/test_comparison_receipt.py",
@@ -393,7 +393,7 @@
       "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
       "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
       "state": "implemented",
-      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
       "invalidation_dependencies": [
         "scripts/comparison_receipt.py",
         "scripts/test_comparison_receipt.py",
@@ -417,7 +417,7 @@
       "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
       "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
       "state": "implemented",
-      "source_sha256": "442c694bb0206a9c9f768df33280aa8c7c08f825708994c90221323f37055346",
+      "source_sha256": "83c5791c7f210c09b6896a0cca306f21f547b760fc8d03ed8fcb83f42132791c",
       "invalidation_dependencies": [
         "scripts/comparison_receipt.py",
         "scripts/test_comparison_receipt.py",

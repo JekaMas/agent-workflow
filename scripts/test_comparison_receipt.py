@@ -81,6 +81,42 @@ class ComparisonReceiptTest(unittest.TestCase):
         paths = self.fixture([row | {"elapsed_seconds": 5}], [row | {"outcome": "failed", "elapsed_seconds": 1}])
         self.assertEqual(compare(*paths)["rows"][0]["status"], "incomplete")
 
+    def tradeoff_policy(self, **overrides):
+        path = self.root / "tradeoff.json"
+        path.write_text(json.dumps({
+            "schema_version": 1, "false_positive_cost_range": [0.5, 2],
+            "min_coverage": 0.9, "max_coverage_drop": 0,
+        } | overrides))
+        return path
+
+    def test_three_recovered_findings_can_justify_one_false_positive(self):
+        self.frame["cases"] = [{"id": key, "reference": key != "n"} for key in ("a", "b", "c", "n")]
+        paths = self.fixture(self.decisions(a="negative", b="negative", c="negative", n="negative"),
+                             self.decisions(a="positive", b="positive", c="positive", n="positive"))
+        result = compare(*paths, self.tradeoff_policy())["tradeoff"]
+        self.assertTrue(result["eligible"])
+        self.assertEqual([r["conservative"] for r in result["benefit_at_cost_endpoints"]], [2.5, 1])
+        self.assertFalse(compare(*paths, self.tradeoff_policy(min_precision=0.95))["tradeoff"]["eligible"])
+
+    def test_unadjudicated_changes_and_abstentions_are_not_free(self):
+        paths = self.fixture(self.decisions(p="negative", n="negative", u="negative"),
+                             self.decisions(p="positive", n="abstain", u="positive"))
+        result = compare(*paths, self.tradeoff_policy())["tradeoff"]
+        self.assertFalse(result["eligible"])
+        self.assertEqual(result["paired_changes"]["unadjudicated_positive_added"], 1)
+        self.assertIn("nonpositive_worst_case_benefit", result["failed"])
+        self.assertIn("coverage_guard", result["failed"])
+
+    def test_positive_net_gain_can_still_fail_incumbent_retention(self):
+        self.frame["cases"] = [{"id": key, "reference": True} for key in "abc"]
+        paths = self.fixture(self.decisions(a="positive", b="negative", c="negative"),
+                             self.decisions(a="negative", b="positive", c="positive"))
+        result = compare(*paths, self.tradeoff_policy(min_tp_retention=0.95))["tradeoff"]
+        self.assertEqual(result["avoided_fn"], 1)
+        self.assertEqual(result["paired_changes"]["true_positive_recovered"], 2)
+        self.assertEqual(result["paired_changes"]["true_positive_lost"], 1)
+        self.assertIn("true_positive_retention_guard", result["failed"])
+
 
 if __name__ == "__main__":
     unittest.main()

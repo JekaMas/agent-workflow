@@ -54,3 +54,26 @@ For native usage use `scripts/swarm_observations.py JOURNAL --turn THREAD_ID TUR
 Repeat `--turn` for exact campaign turns. Retain separate response, token,
 terminal and paid-cost coverage. Subscription consumption and paid charges
 cannot be derived from token counts alone.
+
+## Tradeoffs and preservation of correct decisions
+
+For scoped binary classifications, `comparison_receipt.py ... --tradeoff POLICY`
+accepts policy version 1 with a positive `false_positive_cost_range`,
+`min_coverage` and `max_coverage_drop`. Optional `min_precision` and `min_recall`
+apply to the adjudicated outcomes. Optional `min_tp_retention` measures how
+many specific incumbent true positives survive.
+
+At each endpoint, benefit is avoided FN minus weighted added FP. With fixed
+reference membership, recovered TP and avoided FN are the same event. The
+receipt also shows lost true positives and gained and removed false positives
+separately. For unadjudicated decision changes the conservative bound charges
+each additional positive as a possible false alarm and each removed positive
+as a possible missed finding. This changes eligibility without claiming those
+unknown cases have known labels.
+
+Select plausible relative costs and the coverage and retention guards in the
+evaluation frame before examining a new candidate. Weights travel with the
+operation and its downstream effect. A retrospective sensitivity analysis can
+compare already exposed candidates while leaving operating authority and
+follow-up evidence explicit. Do not retune the range in order to accept a
+preferred output. See [cost-sensitive decision thresholds](https://scikit-learn.org/stable/auto_examples/model_selection/plot_cost_sensitive_learning.html).

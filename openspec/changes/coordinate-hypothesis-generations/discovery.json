@@ -1,0 +1,112 @@
+{
+  "schema_version": 1,
+  "change": "coordinate-hypothesis-generations",
+  "scope": {
+    "property_ids": [
+      "C1.P1",
+      "C2.P1"
+    ],
+    "test_ids": [
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reviewed_compatible_candidates_are_queued_and_overlap_needs_combined_review",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_queues_only_after_exact_paired_result_and_review_reproduce",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_patience_counts_completed_no_gain_generations_not_failures",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reanchoring_does_not_rewrite_the_submitted_plan",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_rejects_stale_or_unbound_embedded_comparison_inputs",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_incomplete_shared_comparisons_cannot_queue_without_a_tradeoff",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_three_recovered_findings_can_justify_one_false_positive",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_unadjudicated_changes_and_abstentions_are_not_free",
+      "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_positive_net_gain_can_still_fail_incumbent_retention"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "evidence-owner-1",
+      "question": "Research generations retain exact assignments and integration decisions?",
+      "property_ids": [
+        "C1.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reviewed_compatible_candidates_are_queued_and_overlap_needs_combined_review",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_queues_only_after_exact_paired_result_and_review_reproduce",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_patience_counts_completed_no_gain_generations_not_failures",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_reanchoring_does_not_rewrite_the_submitted_plan",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_tradeoff_rejects_stale_or_unbound_embedded_comparison_inputs",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_incomplete_shared_comparisons_cannot_queue_without_a_tradeoff"
+      ],
+      "disposition": "current_change",
+      "rationale": "Confirmed affected owner and exact observable tests.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Research generations retain exact assignments and integration decisions",
+          "outcome": "Inspected the owner and cases.",
+          "results": [
+            {
+              "path": "scripts/swarm_generations.py",
+              "classification": "change_candidate",
+              "reason": "Research generations retain exact assignments and integration decisions"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Research generations retain exact assignments and integration decisions",
+          "reason": "JetBrains account has no AI entitlement.",
+          "outcome": "Exact source inspection used."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Research generations retain exact assignments and integration decisions",
+          "reason": "No qualified index in the isolated worktree.",
+          "outcome": "Exact source inspection used."
+        }
+      ]
+    },
+    {
+      "id": "evidence-owner-2",
+      "question": "Classification tradeoffs expose costs and preserved successes?",
+      "property_ids": [
+        "C2.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_three_recovered_findings_can_justify_one_false_positive",
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_unadjudicated_changes_and_abstentions_are_not_free",
+        "unittest::scripts.test_comparison_receipt.ComparisonReceiptTest.test_positive_net_gain_can_still_fail_incumbent_retention"
+      ],
+      "disposition": "current_change",
+      "rationale": "Confirmed affected owner and exact observable tests.",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Classification tradeoffs expose costs and preserved successes",
+          "outcome": "Inspected the owner and cases.",
+          "results": [
+            {
+              "path": "scripts/comparison_receipt.py",
+              "classification": "change_candidate",
+              "reason": "Classification tradeoffs expose costs and preserved successes"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Classification tradeoffs expose costs and preserved successes",
+          "reason": "JetBrains account has no AI entitlement.",
+          "outcome": "Exact source inspection used."
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Classification tradeoffs expose costs and preserved successes",
+          "reason": "No qualified index in the isolated worktree.",
+          "outcome": "Exact source inspection used."
+        }
+      ]
+    }
+  ]
+}

@@ -146,7 +146,65 @@ def runtime(cases, baseline, candidate):
     return {"status": "comparable" if complete else "noncomparable", "rows": rows, "totals": totals}
 
 
-def compare(frame_path, baseline_path, candidate_path):
+def tradeoff(policy, cases, baseline, candidate, old, new, complete):
+    if type(policy.get("schema_version")) is not int or policy["schema_version"] != 1:
+        raise ComparisonError("Use tradeoff policy schema_version 1")
+    ratio = policy.get("false_positive_cost_range")
+    if (not isinstance(ratio, list) or len(ratio) != 2
+            or any(type(value) not in (int, float) or not math.isfinite(value) or value <= 0 for value in ratio)
+            or ratio[0] > ratio[1]):
+        raise ComparisonError("Specify an ordered positive FP-to-FN cost interval")
+    gates = ("min_coverage", "max_coverage_drop", "min_precision", "min_recall", "min_tp_retention")
+    for name in gates:
+        if name not in policy and name not in ("min_coverage", "max_coverage_drop"):
+            continue
+        value = policy.get(name)
+        if type(value) not in (int, float) or not 0 <= value <= 1:
+            raise ComparisonError(f"Specify a fractional {name}")
+    if not complete:
+        return {"eligible": False, "reason": "missing_observations"}
+    # Positive changes on unadjudicated cases may add a false alarm. Removing
+    # an unadjudicated positive may miss a true finding. Report these as bounds.
+    changes = Counter()
+    for key, case in cases.items():
+        before = baseline[key]["decision"] == "positive"
+        after = candidate[key]["decision"] == "positive"
+        if case["reference"] is None:
+            changes["unadjudicated_positive_added"] += after and not before
+            changes["unadjudicated_positive_removed"] += before and not after
+        elif case["reference"]:
+            changes["true_positive_recovered"] += after and not before
+            changes["true_positive_lost"] += before and not after
+        else:
+            changes["false_positive_added"] += after and not before
+            changes["false_positive_removed"] += before and not after
+    avoided_fn = old["fn"] - new["fn"]
+    added_fp = new["fp"] - old["fp"]
+    retention = fraction(old["tp"] - changes["true_positive_lost"], old["tp"])
+    benefits = [
+        {"fp_cost": cost, "observed": avoided_fn - cost * added_fp,
+         "conservative": avoided_fn - changes["unadjudicated_positive_removed"]
+         - cost * (added_fp + changes["unadjudicated_positive_added"])}
+        for cost in ratio
+    ]
+    failed = []
+    if min(row["conservative"] for row in benefits) <= 0:
+        failed.append("nonpositive_worst_case_benefit")
+    if new["coverage"] < policy["min_coverage"] or old["coverage"] - new["coverage"] > policy["max_coverage_drop"]:
+        failed.append("coverage_guard")
+    for metric in ("precision", "recall"):
+        floor = policy.get("min_" + metric)
+        if floor is not None and (new[metric] is None or new[metric] < floor):
+            failed.append(metric + "_guard")
+    floor = policy.get("min_tp_retention")
+    if floor is not None and retention is not None and retention < floor:
+        failed.append("true_positive_retention_guard")
+    return {"eligible": not failed, "failed": failed, "avoided_fn": avoided_fn, "added_fp": added_fp,
+            "incumbent_tp_retention": retention, "paired_changes": dict(changes),
+            "benefit_at_cost_endpoints": benefits, "qualification_created": False}
+
+
+def compare(frame_path, baseline_path, candidate_path, policy_path=None):
     frame, frame_ref = read(frame_path)
     before, before_ref = read(baseline_path)
     after, after_ref = read(candidate_path)
@@ -156,26 +214,34 @@ def compare(frame_path, baseline_path, candidate_path):
     output = {"mode": frame["mode"], "frame": frame_ref, "baseline": before_ref, "candidate": after_ref,
               "cases": len(cases), "qualification_created": False}
     if frame["mode"] == "equivalent-runtime":
+        if policy_path is not None:
+            raise ComparisonError("Tradeoff policy applies only to classification")
         return output | runtime(cases, baseline, candidate)
     old, new = classification(cases, baseline), classification(cases, candidate)
     complete = not (old["missing"] or new["missing"])
     deltas = {key: new[key] - old[key] if old[key] is not None and new[key] is not None else None for key in old}
-    return output | {"status": "comparable" if complete else "partial",
-                     "baseline_counts": old, "candidate_counts": new, "deltas": deltas if complete else None}
+    result = output | {"status": "comparable" if complete else "partial",
+                       "baseline_counts": old, "candidate_counts": new, "deltas": deltas if complete else None}
+    if policy_path is not None:
+        policy, policy_ref = read(policy_path)
+        result["tradeoff"] = tradeoff(policy, cases, baseline, candidate, old, new, complete)
+        result["tradeoff"]["policy"] = policy_ref
+    return result
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     for name in ("frame", "baseline", "candidate"):
         parser.add_argument(name, type=Path)
+    parser.add_argument("--tradeoff", type=Path, help="Frozen classification utility and coverage policy")
     args = parser.parse_args(argv)
     try:
-        result = compare(args.frame, args.baseline, args.candidate)
+        result = compare(args.frame, args.baseline, args.candidate, args.tradeoff)
     except (OSError, ValueError, TypeError, OverflowError) as error:
         print(json.dumps({"status": "invalid", "reason": str(error)}), file=sys.stderr)
         return 2
     print(json.dumps(result, indent=2))
-    return 0 if result["status"] == "comparable" else 1
+    return 0 if result["status"] == "comparable" and result.get("tradeoff", {}).get("eligible", True) else 1
 
 
 if __name__ == "__main__":
