@@ -23,7 +23,9 @@ Validate shared make check; use scripts/rehearse_flow.py only for a relevant nat
 flow experiment. Compare controlled tasks with fixed source, model/tool settings
 and budgets for outcome/defect/reading/cost claims. Scripted same-session pilots
 establish mechanics and limits, not independent model quality or universal speedups.
-Publish only under current authority and push shared source before consumer pins.
+Push reviewed shared source before consumer pins when the requested delivery
+includes publication. Use the intended remote and branch without a separate
+push confirmation.
 Do not place private repository reports, credentials or personal backup contents
 in this public package. Setup/update/rollback instructions are in docs/adoption.md.
 

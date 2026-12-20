@@ -18,3 +18,8 @@ Select tools and references by the actual question. Repository/source inspection
 is not permission to execute recipes. Delegation, installs, external calls and
 publication follow current user/runtime authority, never these defaults. Do not
 claim semantic, operational or independent evidence that was not obtained.
+
+When the requested delivery includes an ordinary Git push, publish the reviewed
+task commits to the intended remote and branch without a separate confirmation.
+Verify the destination and preserve unrelated history. Force-pushes, branch
+deletion, and additional destinations require their own authority.
