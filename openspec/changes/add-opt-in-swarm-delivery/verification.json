@@ -118,7 +118,7 @@
       "substitution": {
         "classification": "NO_TEST_DOUBLE"
       },
-      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+      "source_sha256": "6f09346b3ec83e56209d30a41679a8da350a26b52fbed6bb3f27686965e0ddc8"
     },
     {
       "id": "SW1.P1.NEGATIVE.02",
@@ -129,7 +129,7 @@
       "setup": "Default, explicitly disabled, and invalid profiles with an unmanaged skill conflict",
       "observable": "Default routing unchanged and ambiguous choices refused",
       "red_expectation": "Ordinary apply changes or an unrelated skill is overwritten",
-      "green_expectation": "Default and explicit true emit the optional operation, explicit false omits it, and unmanaged original bytes survive",
+      "green_expectation": "Default renders the option, the explicit opt-out retires unchanged adapters, and unmanaged or edited files survive",
       "test_id": "unittest::scripts.test_swarm_integration.SwarmIntegrationTest.test_default_and_invalid_profile_preserve_standard_routes",
       "command_id": "test_swarm_integration",
       "source_path": "scripts/test_swarm_integration.py",
@@ -147,7 +147,7 @@
       "substitution": {
         "classification": "NO_TEST_DOUBLE"
       },
-      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+      "source_sha256": "6f09346b3ec83e56209d30a41679a8da350a26b52fbed6bb3f27686965e0ddc8"
     },
     {
       "id": "SW1.P1.NEGATIVE.03",
@@ -176,7 +176,7 @@
       "substitution": {
         "classification": "NO_TEST_DOUBLE"
       },
-      "source_sha256": "3daad418ce5af42e3c05a2d6817b1bc86d78c1fd352bca004cc8b94e42fa93e6"
+      "source_sha256": "6f09346b3ec83e56209d30a41679a8da350a26b52fbed6bb3f27686965e0ddc8"
     },
     {
       "id": "SW2.P1.POSITIVE.01",

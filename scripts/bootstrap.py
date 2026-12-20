@@ -14,6 +14,11 @@ URL = 'https://github.com/JekaMas/agent-workflow.git'
 BEGIN = '<!-- agent-workflow:start -->'
 END = '<!-- agent-workflow:end -->'
 STATE = '.agents/workflow-install.json'
+SWARM_ADAPTERS = {
+    '.agents/skills/openspec-swarm/SKILL.md',
+    '.agents/skills/openspec-swarm/agents/openai.yaml',
+    '.claude/commands/opsx/swarm.md',
+}
 import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from integration import OPERATIONS, operation_files, render_config, names as operation_names, settings as integration_settings
@@ -184,9 +189,9 @@ def repo_plan(root, profile, migration=None):
         raise ValueError('existing OpenSpec setup needs a reviewed migration')
     files = repo_files(profile)
     removed = set(state.get('files', {})) - set(files)
-    if removed:
+    if removed and (profile.get('swarm_mode') is not False or not removed <= SWARM_ADAPTERS):
         raise ValueError('removing managed routes needs reviewed migration: '+', '.join(sorted(removed)))
-    candidates = [*files, STATE, 'AGENTS.md', 'CLAUDE.md']
+    candidates = [*files, *sorted(removed), STATE, 'AGENTS.md', 'CLAUDE.md']
     for name in candidates:
         p = safe(root, name)
         # A reviewed output path must not write through an existing skill alias
@@ -199,7 +204,7 @@ def repo_plan(root, profile, migration=None):
         raise ValueError('publication ignore check unavailable')
     if ignored.returncode == 0:
         raise ValueError('workflow files are ignored: '+ignored.stdout.decode().replace('\0', ', '))
-    for name in files:
+    for name in [*files, *sorted(removed)]:
         p = safe(root, name)
         actual = fingerprint(p)
         expected = state.get('files', {}).get(name) if not migration else migration['before'].get(name)
@@ -231,9 +236,13 @@ def repo_apply(root, profile, source, revision, url, apply, migration=None):
             if recorded_url != url:
                 raise ValueError('existing shared source URL differs from selected source')
     files, state = repo_plan(root, profile, migration)
+    removed = sorted(set(state.get('files', {})) - set(files))
     if state and state['source'] != url:
         raise ValueError('source URL changed; requires reviewed migration')
-    print(json.dumps({'mode':'apply' if apply else 'preview','repository':str(root),'revision':revision,'files':list(files),'submodule_url':url}))
+    summary = {'mode':'apply' if apply else 'preview','repository':str(root),'revision':revision,'files':list(files),'submodule_url':url}
+    if removed:
+        summary['retired_files'] = removed
+    print(json.dumps(summary))
     if not apply:
         return
     sub = root/'.agents/workflow'
@@ -246,6 +255,8 @@ def repo_apply(root, profile, source, revision, url, apply, migration=None):
         subprocess.run(['git','-C',str(sub),'fetch','origin',revision],check=True)
     subprocess.run(['git','-C',str(sub),'checkout','--detach',revision],check=True)
     subprocess.run(['git','-C',str(root),'add','.agents/workflow'],check=True)
+    for name in removed:
+        safe(root,name).unlink(missing_ok=True)
     new = {'version':1,'revision':revision,'source':url,'files':{},'blocks':{}}
     for name, text in files.items():
         p = safe(root,name);p.parent.mkdir(parents=True,exist_ok=True);p.write_text(text)

@@ -98,6 +98,20 @@ class SwarmIntegrationTest(unittest.TestCase):
         self.install_repo(disabled)
         self.assertFalse((self.consumer / ".claude/commands/opsx/swarm.md").exists())
         self.assertFalse((self.consumer / ".agents/skills/openspec-swarm").exists())
+        self.install_repo(default)
+        swarm_command = self.consumer / ".claude/commands/opsx/swarm.md"
+        generated = swarm_command.read_text()
+        swarm_command.write_text(generated + "\nConsumer edit\n")
+        with self.assertRaisesRegex(ValueError, "modified file.*swarm"):
+            self.install_repo(disabled)
+        self.assertIn("Consumer edit", swarm_command.read_text())
+        swarm_command.write_text(generated)
+        bootstrap.repo_apply(self.consumer, disabled, self.source, self.revision, str(self.source), False)
+        self.assertTrue(swarm_command.is_file())
+        self.install_repo(disabled)
+        self.assertFalse(swarm_command.exists())
+        self.assertTrue((self.consumer / ".claude/commands/opsx/apply.md").is_file())
+        bootstrap.status(self.consumer)
 
         unmanaged = self.home / ".agents/skills/sdd-swarm"
         unmanaged.mkdir(parents=True)

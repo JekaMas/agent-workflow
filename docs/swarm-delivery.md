@@ -4,8 +4,9 @@ Use the managed personal `$sdd-swarm` skill for an explicitly selected task.
 Adoption or an intentional pin update adds `$openspec-swarm` for Codex and
 `/opsx:swarm` for Claude. Invoke them explicitly. The native schema and
 ordinary apply operation remain the default. A profile can set
-`"swarm_mode": false` to omit these routes. Existing managed route removal
-uses the migration guard.
+`"swarm_mode": false` to omit these routes. The regular update previews
+removal of existing managed swarm adapters and refuses to remove edited
+or aliased files.
 
 Start with the exact repository, worktree, selected pin, change, and native
 OpenSpec status and apply instructions. That project owns its normal commands

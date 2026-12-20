@@ -78,6 +78,6 @@ removed-requirement provenance. Do not run `openspec update --force` over these
 custom generated adapters; update their pinned source and renderer through the
 reviewed adoption path.
 
-Release references: [1.14.2](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.2)
-, [1.14.3](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.3),
+Release references: [1.14.2](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.2),
+[1.14.3](https://github.com/Fission-AI/OpenSpec/releases/tag/v1.14.3),
 and [2.4.1](https://github.com/Fission-AI/OpenSpec/releases/tag/v2.4.1).
