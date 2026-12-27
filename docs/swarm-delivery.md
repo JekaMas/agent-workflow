@@ -215,3 +215,21 @@ can continue. The workflow broadens no declared permissions or spending authorit
 
 See the [Codex non-interactive interface](https://learn.chatgpt.com/docs/non-interactive-mode)
 for native CLI configuration and output.
+
+### Dispatch eligibility
+
+Fixed batching is the default. To request ready dispatch, declare
+`scheduling` with `mode: "ready"`, `review_slots`, and `assessments`.
+The assessment map keys are digests from
+`swarm_schedule.schedule_frame_sha256(jobs)` for the generation's exact
+normalized hypothesis map. Each value contains the same `plan_sha256`,
+`fixed_lower_seconds` and `ready_upper_seconds`. Put the underlying
+timing data and method in the campaign's bound resources or host inputs.
+The bounds are predictions for accepted equivalent work.
+
+Ready dispatch requires width two, more than one batch, two available
+independent-review slots, disjoint writes and effects, and a ready upper
+bound below the fixed lower bound. Omitted, stale and unfavorable
+assessments use fixed batches. The campaign records the selected mode
+and reason in each generation's `schedule.json`, while using the same
+evidence, review and integration gates for both modes.

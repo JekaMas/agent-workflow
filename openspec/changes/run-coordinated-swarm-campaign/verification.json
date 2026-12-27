@@ -87,7 +87,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_runs_generations_and_merges_both_reviewed_positives",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -122,7 +122,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_governing_refusal_retains_results_and_stops_new_dispatch",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -157,7 +157,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_target_and_host_input_mismatch_do_not_launch_further_jobs",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -192,7 +192,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_diagnosed_track_cannot_repeat_an_unchanged_hypothesis",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -227,7 +227,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_completed_evidence_refuses_readback_without_redispatch",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -262,7 +262,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_changed_worker_comparison_refuses_completed_readback",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -402,7 +402,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_joint_result_supersedes_only_the_reviewed_overlapping_predecessors",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -437,7 +437,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_combined_review_refusal_preserves_original_checkout",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -472,7 +472,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_staging_requires_no_target_branch_authority",
       "command_id": "test_swarm_campaign",
       "source_path": "scripts/test_swarm_campaign.py",
-      "source_sha256": "fd7f38e799db57db967ec1839ee6b2bdab2a981a7eab04337018787c19e7185d",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -507,7 +507,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_research_capture_and_local_merge_are_exact_and_repeatable",
       "command_id": "test_swarm_campaign_git",
       "source_path": "scripts/test_swarm_campaign_git.py",
-      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "source_sha256": "36dd39656dc62fca790bbd46196ffbb1f3b37bfd77fc6cc9b635cb13fe3ad421",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -537,7 +537,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_advanced_target_is_never_overwritten",
       "command_id": "test_swarm_campaign_git",
       "source_path": "scripts/test_swarm_campaign_git.py",
-      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "source_sha256": "36dd39656dc62fca790bbd46196ffbb1f3b37bfd77fc6cc9b635cb13fe3ad421",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",
@@ -567,7 +567,7 @@
       "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_actual_merge_conflict_and_dirty_target_are_preserved",
       "command_id": "test_swarm_campaign_git",
       "source_path": "scripts/test_swarm_campaign_git.py",
-      "source_sha256": "fe242d2077623338647be63afca71fede9740cda5a792474b7485097c5959bcf",
+      "source_sha256": "36dd39656dc62fca790bbd46196ffbb1f3b37bfd77fc6cc9b635cb13fe3ad421",
       "invalidation_dependencies": [
         "scripts/swarm_campaign.py",
         "scripts/swarm_campaign_host.py",

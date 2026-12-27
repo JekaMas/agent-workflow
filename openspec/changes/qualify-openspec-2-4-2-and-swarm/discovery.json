@@ -1,0 +1,358 @@
+{
+  "schema_version": 1,
+  "change": "qualify-openspec-2-4-2-and-swarm",
+  "scope": {
+    "property_ids": [
+      "VP1.P1",
+      "VP2.P1",
+      "VP3.P1",
+      "VP4.P1",
+      "VP5.P1"
+    ],
+    "test_ids": [
+      "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_project_inputs_reach_native_artifact_apply_and_archive_instructions",
+      "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_wrong_typed_operation_guidance_is_rejected_when_required",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_one_canonical_command_executes_both_cases_once",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_prepared_publications_and_git_update_resume_without_repeating_jobs",
+      "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_verification_stream_drift_during_review_prevents_git_apply",
+      "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_apply_preserves_ignored_and_hidden_worktree_contents",
+      "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_parallel_registration_serializes_shared_worktree_metadata",
+      "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_failed_wrong_identity_and_interrupted_attempts_do_not_relaunch",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_policy_free_summary_must_reproduce_from_bound_inputs",
+      "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_halt_preserves_inflight_outcome_and_blocks_pending",
+      "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_ready_refills_active_slice_and_retains_result_order",
+      "unittest::scripts.test_swarm_schedule.ScheduleSelectionTests.test_falls_back_for_overlap_or_undeclared_writer_effects"
+    ]
+  },
+  "reviews": [
+    {
+      "id": "VP1",
+      "question": "Verification reuses only a complete matching command",
+      "property_ids": [
+        "VP1.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_one_canonical_command_executes_both_cases_once",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class"
+      ],
+      "disposition": "current_change",
+      "rationale": "Exact shared owner and relevant reproducible test",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Source and exact test ownership inventory",
+          "outcome": "Inspected the bound runtime and test paths",
+          "results": [
+            {
+              "path": "scripts/process_runner.py",
+              "classification": "change_candidate",
+              "reason": "Verification reuses only a complete matching command"
+            },
+            {
+              "path": "scripts/requirement_tests.py",
+              "classification": "change_candidate",
+              "reason": "Verification reuses only a complete matching command"
+            },
+            {
+              "path": "scripts/test_requirement_tests.py",
+              "classification": "test_proof",
+              "reason": "Verification reuses only a complete matching command"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Verification ownership",
+          "reason": "JetBrains account lacks the AI capability",
+          "outcome": "Used exact source inspection"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Index for the public migration checkout",
+          "reason": "No qualified index for this checkout",
+          "outcome": "No index coverage claimed"
+        }
+      ]
+    },
+    {
+      "id": "VP2",
+      "question": "Held evidence binds the exact reserved run",
+      "property_ids": [
+        "VP2.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+        "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout"
+      ],
+      "disposition": "current_change",
+      "rationale": "Exact shared owner and relevant reproducible test",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Source and exact test ownership inventory",
+          "outcome": "Inspected the bound runtime and test paths",
+          "results": [
+            {
+              "path": "scripts/swarm_flow.py",
+              "classification": "change_candidate",
+              "reason": "Held evidence binds the exact reserved run"
+            },
+            {
+              "path": "scripts/test_swarm_flow.py",
+              "classification": "test_proof",
+              "reason": "Held evidence binds the exact reserved run"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Verification ownership",
+          "reason": "JetBrains account lacks the AI capability",
+          "outcome": "Used exact source inspection"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Index for the public migration checkout",
+          "reason": "No qualified index for this checkout",
+          "outcome": "No index coverage claimed"
+        }
+      ]
+    },
+    {
+      "id": "VP3",
+      "question": "A verified campaign advances only its exact target",
+      "property_ids": [
+        "VP3.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_prepared_publications_and_git_update_resume_without_repeating_jobs",
+        "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_verification_stream_drift_during_review_prevents_git_apply",
+        "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_parallel_registration_serializes_shared_worktree_metadata",
+        "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_apply_preserves_ignored_and_hidden_worktree_contents",
+        "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_failed_wrong_identity_and_interrupted_attempts_do_not_relaunch",
+        "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_policy_free_summary_must_reproduce_from_bound_inputs"
+      ],
+      "disposition": "current_change",
+      "rationale": "Exact shared owner and relevant reproducible test",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Source and exact test ownership inventory",
+          "outcome": "Inspected the bound runtime and test paths",
+          "results": [
+            {
+              "path": "scripts/comparison_receipt.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/process_runner.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_campaign.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_campaign_git.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_campaign_host.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_codex_host.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_flow.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_generations.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/swarm_schedule.py",
+              "classification": "change_candidate",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/test_swarm_campaign.py",
+              "classification": "test_proof",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/test_swarm_campaign_git.py",
+              "classification": "test_proof",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/test_swarm_campaign_host.py",
+              "classification": "test_proof",
+              "reason": "A verified campaign advances only its exact target"
+            },
+            {
+              "path": "scripts/test_swarm_generations.py",
+              "classification": "test_proof",
+              "reason": "A verified campaign advances only its exact target"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Verification ownership",
+          "reason": "JetBrains account lacks the AI capability",
+          "outcome": "Used exact source inspection"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Index for the public migration checkout",
+          "reason": "No qualified index for this checkout",
+          "outcome": "No index coverage claimed"
+        }
+      ]
+    },
+    {
+      "id": "VP4",
+      "question": "Ready dispatch is guarded by its actual work",
+      "property_ids": [
+        "VP4.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_ready_refills_active_slice_and_retains_result_order",
+        "unittest::scripts.test_swarm_schedule.ScheduleSelectionTests.test_falls_back_for_overlap_or_undeclared_writer_effects",
+        "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_halt_preserves_inflight_outcome_and_blocks_pending"
+      ],
+      "disposition": "current_change",
+      "rationale": "Exact shared owner and relevant reproducible test",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Source and exact test ownership inventory",
+          "outcome": "Inspected the bound runtime and test paths",
+          "results": [
+            {
+              "path": "scripts/swarm_flow.py",
+              "classification": "change_candidate",
+              "reason": "Ready dispatch is guarded by its actual work"
+            },
+            {
+              "path": "scripts/swarm_generations.py",
+              "classification": "change_candidate",
+              "reason": "Ready dispatch is guarded by its actual work"
+            },
+            {
+              "path": "scripts/swarm_schedule.py",
+              "classification": "change_candidate",
+              "reason": "Ready dispatch is guarded by its actual work"
+            },
+            {
+              "path": "scripts/test_swarm_schedule.py",
+              "classification": "test_proof",
+              "reason": "Ready dispatch is guarded by its actual work"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Verification ownership",
+          "reason": "JetBrains account lacks the AI capability",
+          "outcome": "Used exact source inspection"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Index for the public migration checkout",
+          "reason": "No qualified index for this checkout",
+          "outcome": "No index coverage claimed"
+        }
+      ]
+    },
+    {
+      "id": "VP5",
+      "question": "Project guidance reaches the native lifecycle",
+      "property_ids": [
+        "VP5.P1"
+      ],
+      "test_ids": [
+        "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_project_inputs_reach_native_artifact_apply_and_archive_instructions",
+        "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_wrong_typed_operation_guidance_is_rejected_when_required"
+      ],
+      "disposition": "current_change",
+      "rationale": "Exact shared owner and relevant reproducible test",
+      "searches": [
+        {
+          "kind": "exact",
+          "status": "completed",
+          "query": "Source and exact test ownership inventory",
+          "outcome": "Inspected the bound runtime and test paths",
+          "results": [
+            {
+              "path": "scripts/integration.py",
+              "classification": "change_candidate",
+              "reason": "Project guidance reaches the native lifecycle"
+            },
+            {
+              "path": "scripts/local_verify.py",
+              "classification": "change_candidate",
+              "reason": "Project guidance reaches the native lifecycle"
+            },
+            {
+              "path": "scripts/process_runner.py",
+              "classification": "change_candidate",
+              "reason": "Project guidance reaches the native lifecycle"
+            },
+            {
+              "path": "scripts/test_openspec_workflow.py",
+              "classification": "test_proof",
+              "reason": "Project guidance reaches the native lifecycle"
+            }
+          ]
+        },
+        {
+          "kind": "semantic",
+          "status": "unavailable",
+          "query": "Verification ownership",
+          "reason": "JetBrains account lacks the AI capability",
+          "outcome": "Used exact source inspection"
+        },
+        {
+          "kind": "jetbrains-index",
+          "status": "unavailable",
+          "query": "Index for the public migration checkout",
+          "reason": "No qualified index for this checkout",
+          "outcome": "No index coverage claimed"
+        }
+      ]
+    }
+  ]
+}

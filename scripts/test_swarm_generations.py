@@ -299,5 +299,18 @@ class SwarmGenerationTests(unittest.TestCase):
                 self.assertFalse((run / "result.json").exists())
 
 
+    def test_policy_free_summary_must_reproduce_from_bound_inputs(self):
+        sources = self.classified_pair()[:3]
+        report = comparison_receipt.compare(*sources)
+        report["candidate_counts"]["tp"] = 99
+        self.comparison.write_text(json.dumps(report))
+        proposal = self.proposal("wrong-summary")
+        run = self.generation("policy-free", [proposal])
+        _, reviewed = self.reviewed(proposal, evidence=sources)
+        result = self.reconcile(run, [self.result("wrong-summary", "positive", reviewed)], code=2)
+        self.assertIn("shared comparison must reproduce", result["reason"])
+        self.assertFalse((run / "result.json").exists())
+
+
 if __name__ == "__main__":
     unittest.main()

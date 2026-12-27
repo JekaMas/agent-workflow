@@ -215,17 +215,19 @@ def require_eligible_comparison(root, reference, bound):
     report = flow.json_object(raw, reference["path"])
     if shared and report.get("status") in ("partial", "noncomparable"):
         raise flow.FlowError("An incomplete or noncomparable shared comparison cannot support a positive result")
-    if not has_tradeoff:
-        return
-    tradeoff = report["tradeoff"]
-    if tradeoff.get("eligible") is not True:
-        raise flow.FlowError("The paired comparison explicitly ruled this tradeoff ineligible")
-    refs = [bound_ref(root, source) for source in
-            (report["frame"], report["baseline"], report["candidate"], tradeoff["policy"])]
+    if has_tradeoff:
+        tradeoff = report["tradeoff"]
+        if tradeoff.get("eligible") is not True:
+            raise flow.FlowError("The paired comparison explicitly ruled this tradeoff ineligible")
+    inputs = [report[name] for name in ("frame", "baseline", "candidate")]
+    if has_tradeoff:
+        inputs.append(tradeoff["policy"])
+    refs = [bound_ref(root, source) for source in inputs]
     if any(identity(source) not in bound for source in refs):
         raise flow.FlowError("Candidate review did not bind the comparison inputs and tradeoff policy")
     if compare(*(Path(source["resolved_path"]) for source in refs)) != report or flow.unchanged(refs):
-        raise flow.FlowError("The reviewed tradeoff must reproduce from its current paired inputs")
+        label = "tradeoff" if has_tradeoff else "shared comparison"
+        raise flow.FlowError(f"The reviewed {label} must reproduce from its current paired inputs")
 
 
 def accepted_candidate(root, generation, item, comparison, decision_ref, previous):

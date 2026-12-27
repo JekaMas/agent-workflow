@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from hashlib import sha256
 import json
 import math
 import os
@@ -20,6 +21,57 @@ HALT_EXIT = 77
 
 class HostHalted(flow.FlowError):
     """A configured host reported a governing stop for this assigned job."""
+
+
+class HostIncomplete(flow.FlowError):
+    """No persisted terminal status authorizes replay of this host attempt."""
+
+
+class Publication:
+    """Persist a complete outcome before committing its ordinary receipt and anchor."""
+
+    def __init__(self, path, name, binding):
+        self.path = path
+        self.name = name
+        self.binding = binding
+        self.prepared = path.with_name(f"{path.stem}.prepared.json")
+
+    def ready(self):
+        return self.path.exists() or self.prepared.exists()
+
+    def intent(self, value):
+        raw = (json.dumps(value, indent=2, sort_keys=True) + "\n").encode()
+        reference = {"path": str(self.path), "resolved_path": str(self.path.resolve()),
+                     "sha256": sha256(raw).hexdigest()}
+        return {"record": reference, "binding": self.binding, "value": value}, raw
+
+    def publish(self, value):
+        if self.path.is_symlink() or self.prepared.is_symlink():
+            raise flow.FlowError(f"Publication paths must be local files: {self.path}")
+        intent, raw = self.intent(value)
+        flow.record(self.prepared, intent)
+        flow.retain_anchor(self.path.parent, self.name, intent["record"], self.binding)
+        return flow.store_bytes(self.path, raw)
+
+    def load(self, validate):
+        if self.path.is_symlink() or self.prepared.is_symlink():
+            raise flow.FlowError(f"Publication paths must be local files: {self.path}")
+        if self.path.exists():
+            value, reference = flow.read_bound(self.path)
+            flow.require_anchor(self.path.parent, self.name, reference, self.binding)
+            if self.prepared.exists() and flow.read(self.prepared) != self.intent(value)[0]:
+                raise flow.FlowError(f"The prepared publication changed: {self.prepared}")
+            validate(value)
+            return value, reference
+
+        intent, reference = flow.read_bound(self.prepared)
+        value = intent["value"]
+        if intent != self.intent(value)[0]:
+            raise flow.FlowError(f"The prepared publication differs from its current inputs: {self.prepared}")
+        validate(value)
+        if flow.unchanged([reference]):
+            raise flow.FlowError(f"The prepared publication changed during readback: {self.prepared}")
+        return value, self.publish(value)
 
 
 def raise_failure(status, reference):
@@ -67,25 +119,45 @@ def host_evidence(directory, reply):
 
 
 def resume_host(directory, request, command, cwd):
-    receipt_path = directory / "receipt.json"
-    if not receipt_path.is_file() or receipt_path.is_symlink():
-        raise flow.FlowError(f"Host attempt is incomplete; retain and inspect {directory}")
-    receipt, reference = flow.read_bound(receipt_path)
-    flow.require_anchor(directory, "host", reference, receipt["request"])
-    saved, saved_ref = flow.read_bound(directory / "request.json")
-    if saved != request or saved_ref != receipt["request"] or receipt["command"] != command or receipt["cwd"] != str(cwd):
-        raise flow.FlowError(f"Host attempt has different inputs: {directory}")
+    request_path = directory / "request.json"
+    if not request_path.is_file() or request_path.is_symlink():
+        raise HostIncomplete(f"Host attempt is incomplete; retain and inspect {directory}")
+    saved, saved_ref = flow.read_bound(request_path)
+    publication = Publication(directory / "receipt.json", "host", saved_ref)
+    if not publication.ready():
+        raise HostIncomplete(f"Host attempt is incomplete; retain and inspect {directory}")
+
+    reply = None
+
+    def validate(receipt):
+        nonlocal reply
+        if (saved != request or saved_ref != receipt["request"]
+                or receipt["command"] != command or receipt["cwd"] != str(cwd)):
+            raise flow.FlowError(f"Host attempt has different inputs: {directory}")
+        changed = flow.unchanged([receipt["stdout"], receipt["stderr"]])
+        if receipt["status"] == "complete":
+            reply, reply_ref = read_reply(directory / "reply.json", request)
+            if reply_ref != receipt["reply"] or host_evidence(directory, reply) != receipt.get("host_evidence", []):
+                raise flow.FlowError(f"Completed host evidence changed: {directory}")
+        else:
+            refs = list(receipt.get("host_evidence", []))
+            if "reply" in receipt:
+                refs.append(receipt["reply"])
+            changed += flow.unchanged(refs)
+        if changed:
+            raise flow.FlowError(f"Completed host evidence changed: {directory}")
+
+    receipt, reference = publication.load(validate)
     if receipt["status"] != "complete":
         raise_failure(receipt["status"], reference)
-    reply, reply_ref = read_reply(directory / "reply.json", request)
-    if (reply_ref != receipt["reply"]
-            or host_evidence(directory, reply) != receipt.get("host_evidence", [])
-            or flow.unchanged([receipt["stdout"], receipt["stderr"]])):
-        raise flow.FlowError(f"Completed host evidence changed: {directory}")
     return reply, reference
 
 
-def call_host(argv, request, cwd, directory, timeout=None):
+class HostDeferred(flow.FlowError):
+    """A stopped campaign did not admit a fresh host attempt."""
+
+
+def call_host(argv, request, cwd, directory, timeout=None, *, halted=None):
     """Run a single local host attempt, or read a completed exact attempt."""
     check_request(request)
     if (not isinstance(argv, (list, tuple)) or not argv or not argv[0]
@@ -102,6 +174,10 @@ def call_host(argv, request, cwd, directory, timeout=None):
     directory = directory.resolve()
     request_path, reply_path = directory / "request.json", directory / "reply.json"
     command = [*argv, str(request_path), str(reply_path)]
+    if directory.exists():
+        return resume_host(directory, request, command, cwd)
+    if halted is not None and halted.is_set():
+        raise HostDeferred(f"Campaign stopped before host dispatch: {directory}")
     try:
         directory.mkdir(mode=0o700)
     except FileExistsError:
@@ -134,8 +210,7 @@ def call_host(argv, request, cwd, directory, timeout=None):
             receipt["status"] = "halted"
         else:
             receipt["status"] = "failed"
-    reference = flow.record(directory / "receipt.json", receipt)
-    flow.retain_anchor(directory, "host", reference, request_ref)
+    reference = Publication(directory / "receipt.json", "host", request_ref).publish(receipt)
     if receipt["status"] != "complete":
         raise_failure(receipt["status"], reference)
     return reply, reference

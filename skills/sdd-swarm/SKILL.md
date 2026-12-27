@@ -19,6 +19,10 @@ host, use the pinned `scripts/swarm_campaign.py` command described in the
 swarm procedure. Use the exact approved resource scope, project verification,
 and explicit local integration selection. Reuse the original private run
 directory when continuing the same campaign.
+Verify the bound project check and independent review before Git application.
+Reuse only a successful command with matching execution inputs and exact observed
+cases. A held evaluation needs observations distinct from the packet, reservation,
+and review metadata.
 
 1. Open the current OpenSpec status and apply instructions, verify the change
    contract, and keep its tasks as the sole checklist. Use separate owned lanes

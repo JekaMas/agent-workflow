@@ -41,6 +41,13 @@ def _clean(worktree):
         raise flow.FlowError(f"Worktree has changes; preserve them before continuing: {worktree}")
 
 
+def require_clean_revision(worktree, revision, step):
+    _guard_index(worktree)
+    _clean(worktree)
+    if flow.git(worktree, "rev-parse", "HEAD") != revision:
+        raise flow.FlowError(f"{step} changed the exact Git revision: {worktree}")
+
+
 def _scratch(root, common, base, requested, purpose):
     if requested.is_symlink():
         raise flow.FlowError(f"Scratch worktree cannot be a symbolic link: {requested}")
@@ -48,17 +55,20 @@ def _scratch(root, common, base, requested, purpose):
     if any(path.is_relative_to(area) or area.is_relative_to(path) for area in (root, common)):
         raise flow.FlowError("Choose a separate scratch path outside the target and Git metadata")
     expected = {"repository": str(common), "base": base, "worktree": str(path), "purpose": purpose}
-    created = not path.exists()
-    if created:
-        flow.git(root, "worktree", "add", "--detach", "--", str(path), base)
-    worker, actual_common = flow.checkout(path)
-    if actual_common != common or flow.git(worker, "rev-parse", "--abbrev-ref", "HEAD") != "HEAD":
-        raise flow.FlowError(f"Expected a detached scratch worktree in the same repository: {worker}")
-    marker = _metadata(worker) / "swarm-campaign-worktree.json"
-    if created:
-        flow.record(marker, expected)
-    if not marker.is_file() or flow.read(marker) != expected:
-        raise flow.FlowError(f"Scratch worktree does not belong to this campaign step: {worker}")
+    # Git's shared worktree records can collide when concurrent adds use the same basename.
+    with (common / "swarm-campaign-worktrees.lock").open("a+b") as registration:
+        fcntl.flock(registration, fcntl.LOCK_EX)
+        created = not path.exists()
+        if created:
+            flow.git(root, "worktree", "add", "--detach", "--", str(path), base)
+        worker, actual_common = flow.checkout(path)
+        if actual_common != common or flow.git(worker, "rev-parse", "--abbrev-ref", "HEAD") != "HEAD":
+            raise flow.FlowError(f"Expected a detached scratch worktree in the same repository: {worker}")
+        marker = _metadata(worker) / "swarm-campaign-worktree.json"
+        if created:
+            flow.record(marker, expected)
+        if not marker.is_file() or flow.read(marker) != expected:
+            raise flow.FlowError(f"Scratch worktree does not belong to this campaign step: {worker}")
     return worker
 
 
@@ -178,7 +188,7 @@ def stage(root, base, revisions, path):
             if head != base:
                 raise flow.FlowError(f"An interrupted integration remains in {integration}")
             for revision in revisions:
-                flow.git(integration, "merge", "--no-edit", revision)
+                flow.git(integration, "merge", "--no-edit", "--no-overwrite-ignore", revision)
             _clean(integration)
             head = flow.git(integration, "rev-parse", "HEAD")
             flow.record(outcome, {"plan": plan_ref, "revision": head})
@@ -187,7 +197,7 @@ def stage(root, base, revisions, path):
         return integration, head
 
 
-def apply(root, base, staged, target_branch):
+def apply(root, base, staged, target_branch, *, already_applied=False):
     """Fast-forward the explicitly selected clean local target to a verified SHA."""
     root, _ = flow.checkout(Path(root))
     flow.commit(root, base)
@@ -198,12 +208,15 @@ def apply(root, base, staged, target_branch):
         if flow.git(root, "symbolic-ref", "--quiet", "HEAD") != expected:
             raise flow.FlowError("The requested local target branch must be checked out")
         _clean(root)
+        _guard_index(root)
         head = flow.git(root, "rev-parse", "HEAD")
         if head not in {base, staged}:
             raise flow.FlowError("The local target advanced from the recorded campaign base")
+        if already_applied and head != staged:
+            raise flow.FlowError("The local target moved after its recorded Git application")
         flow.git(root, "merge-base", "--is-ancestor", base, staged)
         if head != staged:
-            flow.git(root, "merge", "--ff-only", staged)
+            flow.git(root, "merge", "--ff-only", "--no-overwrite-ignore", staged)
         if (flow.git(root, "symbolic-ref", "--quiet", "HEAD") != expected
                 or flow.git(root, "rev-parse", "HEAD") != staged):
             raise flow.FlowError("The target did not reach the exact verified branch and revision")

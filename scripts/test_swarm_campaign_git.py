@@ -1,9 +1,13 @@
 """Exercise isolated candidate capture and clean integration with real Git."""
 
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from threading import Barrier, Lock
+from time import sleep
 import unittest
+from unittest.mock import patch
 
 from scripts import swarm_campaign_git as campaign
 from scripts.swarm_flow import FlowError, git
@@ -32,6 +36,37 @@ class SwarmCampaignGitTest(unittest.TestCase):
         worker = self.worker(job)
         (worker / path).write_text(content)
         return campaign.capture_worker(self.root, worker, self.base, [path], job)
+
+    def test_parallel_registration_serializes_shared_worktree_metadata(self):
+        jobs = [self.directory / f"lane-{index}" / "worktree" for index in range(4)]
+        for path in jobs:
+            path.parent.mkdir()
+        ready = Barrier(len(jobs))
+        counter = Lock()
+        active = peak = 0
+
+        def observe(root, *args):
+            nonlocal active, peak
+            if args[:2] != ("worktree", "add"):
+                return git(root, *args)
+            with counter:
+                active += 1
+                peak = max(peak, active)
+            try:
+                sleep(0.06)
+                return git(root, *args)
+            finally:
+                with counter:
+                    active -= 1
+
+        def open_lane(path):
+            ready.wait(timeout=3)
+            return campaign.open_worker(self.root, self.base, path)
+
+        with patch.object(campaign.flow, "git", observe), ThreadPoolExecutor(max_workers=len(jobs)) as pool:
+            self.assertEqual(jobs, list(pool.map(open_lane, jobs)))
+        self.assertEqual(1, peak)
+        self.assertEqual([self.base] * len(jobs), [git(path, "rev-parse", "HEAD") for path in jobs])
 
     def test_research_capture_and_local_merge_are_exact_and_repeatable(self):
         first = self.candidate("first", "one.txt", "first\n")
@@ -117,3 +152,31 @@ class SwarmCampaignGitTest(unittest.TestCase):
             campaign.apply(self.root, self.base, candidate, "main")
         self.assertEqual(git(self.root, "rev-parse", "HEAD"), current)
         self.assertEqual((self.root / "two.txt").read_text(), "new local commit\n")
+
+
+    def test_confirmed_application_is_not_reapplied_after_target_rewind(self):
+        candidate = self.candidate("research", "one.txt", "proposed\n")
+        campaign.apply(self.root, self.base, candidate, "main")
+        git(self.root, "checkout", "-qB", "main", self.base)
+        with self.assertRaisesRegex(FlowError, "moved after its recorded Git application"):
+            campaign.apply(self.root, self.base, candidate, "main", already_applied=True)
+        self.assertEqual(self.base, git(self.root, "rev-parse", "HEAD"))
+        self.assertEqual("one\n", (self.root / "one.txt").read_text())
+
+    def test_apply_preserves_ignored_and_hidden_worktree_contents(self):
+        candidate = self.candidate("research", "new.txt", "candidate\n")
+        exclude = self.root / ".git/info/exclude"
+        exclude.write_text(exclude.read_text() + "\nnew.txt\n")
+        (self.root / "new.txt").write_text("ignored user data\n")
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+        with self.assertRaisesRegex(FlowError, "would be overwritten"):
+            campaign.apply(self.root, self.base, candidate, "main")
+        self.assertEqual("ignored user data\n", (self.root / "new.txt").read_text())
+        self.assertEqual(self.base, git(self.root, "rev-parse", "HEAD"))
+        git(self.root, "update-index", "--assume-unchanged", "one.txt")
+        (self.root / "one.txt").write_text("hidden user data\n")
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+        with self.assertRaisesRegex(FlowError, "hides changes"):
+            campaign.apply(self.root, self.base, candidate, "main")
+        self.assertEqual("hidden user data\n", (self.root / "one.txt").read_text())
+        self.assertEqual(self.base, git(self.root, "rev-parse", "HEAD"))

@@ -395,7 +395,8 @@ def decide(run_dir, path, review_path):
         actual = evidence_ref(Path(data["root"]), declared["path"])
         if actual["sha256"] != declared["sha256"]:
             raise FlowError("Holdout observations do not match their declared digest")
-        previous = [*data["frame"]["files"], *packet["evidence"], *holdout_refs]
+        previous = [plan_ref, packet_ref, marker_ref, source, receipt,
+                    *data["frame"]["files"], *packet["evidence"], *holdout_refs]
         if any(actual["sha256"] == earlier["sha256"] or actual["resolved_path"] == earlier["resolved_path"]
                for earlier in previous):
             raise FlowError("Holdout observations must be separate from previously bound evidence")

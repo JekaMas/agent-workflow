@@ -151,6 +151,14 @@ class SwarmFlowCases(unittest.TestCase):
         result_path.write_text(json.dumps(substituted))
         fake = held | {"result": {"path": str(result_path), "sha256": sha256(result_path.read_bytes()).hexdigest()}}
         self.assertIn("separate from previously bound", self.review(packet, holdout=fake, code=2)["reason"])
+        for metadata in (self.run_dir / "holdout-reservation.json", Path(packet["path"]),
+                         self.folder / "reviewer-PASS.txt"):
+            with self.subTest(metadata=metadata.name):
+                underlying = {"path": str(metadata), "sha256": sha256(metadata.read_bytes()).hexdigest()}
+                result_path.write_text(json.dumps(json.loads(prior) | {"observations": underlying}))
+                check = held | {"result": {"path": str(result_path),
+                                           "sha256": sha256(result_path.read_bytes()).hexdigest()}}
+                self.assertIn("separate from previously bound", self.review(packet, holdout=check, code=2)["reason"])
         result_path.write_text("Changed result")
         self.assertEqual(self.review(packet, holdout=held, code=2)["status"], "invalid")
         result_path.write_bytes(prior)

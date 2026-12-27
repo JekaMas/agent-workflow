@@ -13,7 +13,8 @@ For an explicitly requested multi-generation campaign with an authorized
 configured host, use `.agents/workflow/scripts/swarm_campaign.py` and the
 campaign configuration in the command reference. Review the exact host,
 resource bindings, ordinary verification and local merge selection before
-launch. Resume the same private run directory for exact retained work.
+launch. Resume the same private run directory for exact retained work. Require
+the reviewed verification inputs to remain exact before applying Git changes.
 
 Start from the task and exact evidence, not conversation history alone. Use
 `{{checks}}` for the actual project gate and `{{verification}}` for independent

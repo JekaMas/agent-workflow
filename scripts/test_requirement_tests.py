@@ -679,7 +679,7 @@ class OwnershipTest(unittest.TestCase):
         self.assertEqual(expected, {case_id: row["current_evidence_fingerprint"]
                                     for case_id, row in report["nodes"]["cases"].items()})
 
-    def test_execution_fingerprints_read_after_test_command(self) -> None:
+    def test_execution_refuses_fingerprints_that_change_during_test(self) -> None:
         source = self.root / "tests/ownership_test.py"
         source.write_text(source.read_text().replace(
             "    def test_match_positive(self):",
@@ -700,8 +700,49 @@ class OwnershipTest(unittest.TestCase):
         results = evidence.run_selection(graph, selected, self.root / "changed-by-execution.json")
         self.assertEqual("after", produced.read_text())
         actual = results["cases"][identity]["evidence_fingerprint"]
-        self.assertNotEqual(before, actual)
-        self.assertEqual(evidence.case_evidence_fingerprint(graph, identity), actual)
+        self.assertEqual(before, actual)
+        self.assertNotEqual(evidence.case_evidence_fingerprint(graph, identity), actual)
+        self.assertEqual("input_drift", results["cases"][identity]["status"])
+        self.assertEqual("incomplete", results["status"])
+
+    def test_changed_ignored_file_and_inherited_settings_invalidate_reuse(self):
+        ignored = self.root / "private.txt"
+        ignored.write_text("original")
+        (self.root / ".gitignore").write_text("private.txt\n")
+        subprocess.run(["git", "init", "-q", str(self.root)], check=True)
+        for case in self.manifest["cases"]:
+            case["invalidation_dependencies"].append("private.txt")
+        self.write_manifest()
+        graph = self.graph()
+        selection = graph.select(all_cases=True)
+        receipt = self.root / "capture.json"
+        first = evidence.run_selection(graph, selection, receipt)
+        self.assertEqual("passed", first["status"])
+        reused = evidence.run_selection(graph, selection, self.root / "reused.json", reuse_evidence=[receipt])
+        self.assertFalse(reused["commands"])
+        with mock.patch.dict(evidence.os.environ, {"WORKFLOW_FIXTURE_MODE": "changed"}):
+            environment = evidence.run_selection(graph, selection, self.root / "environment.json", reuse_evidence=[receipt])
+        self.assertEqual(1, len(environment["commands"]))
+        ignored.write_text("changed")
+        fresh = evidence.run_selection(graph, selection, self.root / "ignored.json", reuse_evidence=[receipt])
+        self.assertEqual(1, len(fresh["commands"]))
+
+    def test_failed_module_does_not_produce_reusable_case_acceptance(self):
+        source = self.root / "tests/ownership_test.py"
+        with source.open("a") as stream:
+            stream.write("\n    def test_unmapped_failure(self):\n        self.fail('extra failure')\n")
+        for case in self.manifest["cases"]:
+            case["source_sha256"] = evidence.sha256_bytes(source.read_bytes())
+        self.write_manifest()
+        graph = self.graph()
+        selection = graph.select(all_cases=True)
+        receipt = self.root / "failure.json"
+        first = evidence.run_selection(graph, selection, receipt)
+        self.assertEqual("failed", first["status"])
+        self.assertTrue(all(row["status"] == "passed" for row in first["cases"].values()))
+        attempted = evidence.run_selection(graph, selection, self.root / "retry.json", reuse_evidence=[receipt])
+        self.assertEqual("failed", attempted["status"])
+        self.assertEqual(1, len(attempted["commands"]))
 
     def test_delta_parser_ignores_removed_renamed_and_fenced_examples(self) -> None:
         spec = self.change_root / "specs" / "ownership" / "spec.md"

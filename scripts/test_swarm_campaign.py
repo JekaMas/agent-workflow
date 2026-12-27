@@ -9,6 +9,29 @@ import unittest
 
 
 RUNNER = Path(__file__).with_name("swarm_campaign.py")
+INTERRUPT = r"""
+import os
+from pathlib import Path
+import runpy
+import sys
+
+phase, suffix, runner, *args = sys.argv[1:]
+link = os.link
+
+def stop(source, target, *args, **kwargs):
+    matched = str(target).endswith(suffix)
+    if matched and phase == "before":
+        os._exit(91)
+    result = link(source, target, *args, **kwargs)
+    if matched and phase == "after":
+        os._exit(91)
+    return result
+
+os.link = stop
+sys.path.insert(0, str(Path(runner).parent))
+sys.argv = [runner, *args]
+runpy.run_path(runner, run_name="__main__")
+"""
 HOST = r"""
 import hashlib
 import json
@@ -30,6 +53,8 @@ if role == "coordinator":
     else:
         result["action"] = "plan"
         targets = ["first", "second"] if i == 1 and mode.name != "retry" else ["later"]
+        if mode.name == "two-integrations":
+            targets = ["first" if i == 1 else "second"]
         result["manifest"] = {
             "name": f"generation-{i}", "tracks": {"feedback": {"patience": 1 if mode.name == "retry" else 3}},
             "hypotheses": [
@@ -60,6 +85,9 @@ elif role == "researcher":
         result["receipt"] = {"path": str(path), "sha256": hashlib.sha256(path.read_bytes()).hexdigest()}
 elif role == "integration" and mode.name == "reject":
     result["verdict"] = "FAIL"
+elif role == "integration" and mode.name == "drift-review":
+    (Path.cwd().parent / "check-streams.stdout.log").write_text("changed during review")
+    result["verdict"] = "PASS"
 else:
     result["verdict"] = "PASS"
 reply.write_text(json.dumps(result))
@@ -99,12 +127,18 @@ class SwarmCampaignTests(unittest.TestCase):
                                 "from pathlib import Path; assert Path('first.txt').read_text() "
                                 "== 'verified update first'; assert Path('second.txt').read_text() "
                                 "== 'verified update second'"]}
+        if mode == "two-integrations":
+            data["verify_argv"][-1] = ("from pathlib import Path; assert "
+                                       "Path('first.txt').read_text() == 'verified update first'")
         self.configuration.write_text(json.dumps(data | overrides))
 
-    def call(self):
-        return subprocess.run([sys.executable, "-B", str(RUNNER), "--root", str(self.repo),
-                               "--config", str(self.configuration), "--run-dir", str(self.directory)],
-                              capture_output=True, text=True, check=False)
+    def call(self, *, interrupt=None):
+        command = [sys.executable, "-B"]
+        if interrupt is not None:
+            command.extend(["-c", INTERRUPT, *interrupt])
+        command.extend([str(RUNNER), "--root", str(self.repo), "--config", str(self.configuration),
+                        "--run-dir", str(self.directory)])
+        return subprocess.run(command, capture_output=True, text=True, check=False)
 
     def test_runs_generations_and_merges_both_reviewed_positives(self):
         self.configure()
@@ -132,6 +166,15 @@ class SwarmCampaignTests(unittest.TestCase):
         self.assertEqual(self.base, self.git("rev-parse", "HEAD"))
         self.assertEqual("before", (self.repo / "first.txt").read_text())
         self.assertTrue((self.directory / "generation-0001/integration/verify.json").is_file())
+
+    def test_verification_stream_drift_during_review_prevents_git_apply(self):
+        self.configure(mode="drift-review", generation_limit=1)
+        process = self.call()
+        self.assertEqual(2, process.returncode, process.stderr)
+        self.assertIn("evidence changed", process.stderr)
+        self.assertEqual(self.base, self.git("rev-parse", "HEAD"))
+        self.assertEqual("before", (self.repo / "first.txt").read_text())
+        self.assertFalse((self.directory / "generation-0001/integration/apply-intent.json").exists())
 
     def test_staging_requires_no_target_branch_authority(self):
         self.configure(merge_branch=None)
@@ -221,6 +264,89 @@ class SwarmCampaignTests(unittest.TestCase):
         self.assertEqual(2, refused.returncode, refused.stderr)
         self.assertIn("Completed campaign evidence changed", refused.stderr)
         self.assertEqual(observed_jobs, self.log.read_bytes())
+
+
+    def test_two_applied_generations_resume_from_the_recorded_tip(self):
+        self.configure(mode="two-integrations")
+        first = self.call()
+        self.assertEqual(0, first.returncode, first.stderr)
+        terminal = []
+        for index in (1, 2):
+            path = self.directory / f"generation-{index:04}/terminal.json"
+            terminal.append(json.loads(path.read_bytes())["progress"])
+        self.assertTrue(all(row["status"] == "integrated" for row in terminal))
+        self.assertNotEqual(terminal[0]["revision"], terminal[1]["revision"])
+        tip = self.git("rev-parse", "HEAD")
+        self.assertEqual(terminal[1]["revision"], tip)
+        before = self.log.read_bytes()
+        resumed = self.call()
+        self.assertEqual(0, resumed.returncode, resumed.stderr)
+        self.assertEqual(json.loads(first.stdout), json.loads(resumed.stdout))
+        self.assertEqual(before, self.log.read_bytes())
+        self.assertEqual(tip, self.git("rev-parse", "HEAD"))
+
+    def test_prepared_publications_and_git_update_resume_without_repeating_jobs(self):
+        cases = [
+            ("after", "/campaign.prepared.json"),
+            ("before", "/coordinator/receipt.json"),
+            ("before", "/integration/verify.json"),
+            ("before", "/integration/apply-observation.json"),
+            ("after", "/terminal.prepared.json"),
+            ("before", "/terminal.json"),
+            ("after", "/terminal.json"),
+        ]
+        for index, interruption in enumerate(cases):
+            with self.subTest(interruption=interruption):
+                self.directory = self.root / f"campaign-{index}"
+                self.log = self.root / f"jobs-{index}.jsonl"
+                self.git("checkout", "-qB", "main", self.base)
+                self.configure(generation_limit=1)
+                first = self.call(interrupt=interruption)
+                self.assertEqual(91, first.returncode, first.stderr)
+                before = self.log.read_bytes() if self.log.exists() else b""
+                head = self.git("rev-parse", "HEAD")
+                resumed = self.call()
+                self.assertEqual(0, resumed.returncode, resumed.stderr)
+                final = self.git("rev-parse", "HEAD")
+                self.assertNotEqual(self.base, final)
+                if head != self.base:
+                    self.assertEqual(head, final)
+                recorded = self.log.read_bytes()
+                jobs = [json.loads(line) for line in recorded.splitlines()]
+                self.assertTrue(recorded.startswith(before))
+                self.assertEqual(6, len(jobs))
+                self.assertEqual(len(jobs), len({tuple(item) for item in jobs}))
+                self.assertEqual(0, self.call().returncode)
+                self.assertEqual(recorded, self.log.read_bytes())
+
+    def test_unknown_host_terminal_state_blocks_without_relaunch(self):
+        self.configure(generation_limit=1)
+        first = self.call(interrupt=("before", "/coordinator/receipt.prepared.json"))
+        self.assertEqual(91, first.returncode, first.stderr)
+        self.assertEqual([["coordinator", "generation-0001"]],
+                         [json.loads(line) for line in self.log.read_text().splitlines()])
+        before = self.log.read_bytes()
+        resumed = self.call()
+        self.assertEqual(2, resumed.returncode, resumed.stderr)
+        self.assertIn("Host attempt is incomplete", resumed.stderr)
+        self.assertEqual(before, self.log.read_bytes())
+        self.assertEqual(self.base, self.git("rev-parse", "HEAD"))
+
+    def test_prepared_terminal_rejects_changed_artifact_without_redispatch(self):
+        self.configure(generation_limit=1)
+        first = self.call(interrupt=("before", "/terminal.json"))
+        self.assertEqual(91, first.returncode, first.stderr)
+        generation = self.directory / "generation-0001"
+        verification = json.loads((generation / "integration/verify.json").read_bytes())
+        before = self.log.read_bytes()
+        head = self.git("rev-parse", "HEAD")
+        Path(verification["stdout"]["path"]).write_text("changed between preparation and publication")
+        resumed = self.call()
+        self.assertEqual(2, resumed.returncode, resumed.stderr)
+        self.assertIn("Completed campaign evidence changed", resumed.stderr)
+        self.assertFalse((generation / "terminal.json").exists())
+        self.assertEqual(before, self.log.read_bytes())
+        self.assertEqual(head, self.git("rev-parse", "HEAD"))
 
 
 if __name__ == "__main__":

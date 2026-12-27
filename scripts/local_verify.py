@@ -23,7 +23,7 @@ except ModuleNotFoundError:  # Direct `python scripts/local_verify.py` route.
 
 
 OPENSPEC_VERSION = "1.14.3"
-SUPPORTED_OPENSPEC_VERSIONS = (OPENSPEC_VERSION, "2.4.1")
+SUPPORTED_OPENSPEC_VERSIONS = (OPENSPEC_VERSION, "2.4.1", "2.4.2")
 GOLANGCI_VERSION = "2.11.3"
 def workflow_tests() -> int:
     """Run only workflow-mechanics tests, rejecting missing or skipped coverage."""

@@ -77,3 +77,14 @@ operation and its downstream effect. A retrospective sensitivity analysis can
 compare already exposed candidates while leaving operating authority and
 follow-up evidence explicit. Do not retune the range in order to accept a
 preferred output. See [cost-sensitive decision thresholds](https://scikit-learn.org/stable/auto_examples/model_selection/plot_cost_sensitive_learning.html).
+
+## Reuse of executed checks
+
+Pass earlier receipts to the requirement runner with `run --evidence RECEIPT`.
+Reuse binds the exact selected cases, successful command, effective execution
+inputs and consumed files. Set explicit relative paths for ignored input files
+that the test reads. Wildcard inventories follow the repository inventory.
+Effective inherited environment values are represented by a single digest.
+Receipts retain exact observations when a command fails or its input changes,
+and those outcomes cannot become proof of a successful command. A clean
+acceptance gate checks Git state at both ends.

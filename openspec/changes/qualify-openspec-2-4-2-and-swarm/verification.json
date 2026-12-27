@@ -1,0 +1,767 @@
+{
+  "schema_version": 2,
+  "change": "qualify-openspec-2-4-2-and-swarm",
+  "requirements": [
+    {
+      "id": "VP1",
+      "capability": "adaptive-development-workflow",
+      "title": "Verification reuse preserves executed inputs and the command result",
+      "fingerprint": "d7724361f3d50b193bcb72c768a8df66ad5db69a3bce8e717791ac06281db961"
+    },
+    {
+      "id": "VP2",
+      "capability": "adaptive-development-workflow",
+      "title": "Held evidence stays distinct from approval metadata",
+      "fingerprint": "36b611a608ec5663eae748c8fc112c71f2787839cdd443a1efb8c0f31afdb583"
+    },
+    {
+      "id": "VP3",
+      "capability": "adaptive-development-workflow",
+      "title": "Campaign integration preserves reviewed verification",
+      "fingerprint": "2fbe10927bd931859f5b4300f373e2908e82c6db2185fd3f98484216340fec94"
+    },
+    {
+      "id": "VP4",
+      "capability": "adaptive-development-workflow",
+      "title": "Optional scheduling follows observed eligibility",
+      "fingerprint": "f8f6c405f43fc6534f7cef1432c450e152ccd91a2b0edbc1a475df27530b48e6"
+    },
+    {
+      "id": "VP5",
+      "capability": "portable-workflow",
+      "title": "Native compatibility includes the qualified OpenSpec patch",
+      "fingerprint": "1d371847d0bc9607e5f27fc0ce271aa1d348e5c46ff36f8063873c7094549655"
+    }
+  ],
+  "properties": [
+    {
+      "id": "VP1.P1",
+      "requirement_id": "VP1",
+      "owner": "scripts/requirement_tests.py",
+      "statement": "Verification reuses only a complete matching command",
+      "scenarios": [
+        "Verification reuses only a complete matching command"
+      ],
+      "oracle": "The exact native or fixture observation",
+      "source_globs": [
+        "scripts/process_runner.py",
+        "scripts/requirement_tests.py",
+        "scripts/test_requirement_tests.py"
+      ]
+    },
+    {
+      "id": "VP2.P1",
+      "requirement_id": "VP2",
+      "owner": "scripts/swarm_flow.py",
+      "statement": "Held evidence binds the exact reserved run",
+      "scenarios": [
+        "Held evidence binds the exact reserved run"
+      ],
+      "oracle": "The exact native or fixture observation",
+      "source_globs": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py"
+      ]
+    },
+    {
+      "id": "VP3.P1",
+      "requirement_id": "VP3",
+      "owner": "scripts/swarm_campaign.py",
+      "statement": "A verified campaign advances only its exact target",
+      "scenarios": [
+        "A verified campaign advances only its exact target"
+      ],
+      "oracle": "The exact native or fixture observation",
+      "source_globs": [
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_schedule.py",
+        "scripts/test_swarm_campaign.py",
+        "scripts/test_swarm_campaign_git.py",
+        "scripts/test_swarm_campaign_host.py",
+        "scripts/test_swarm_generations.py"
+      ]
+    },
+    {
+      "id": "VP4.P1",
+      "requirement_id": "VP4",
+      "owner": "scripts/swarm_schedule.py",
+      "statement": "Ready dispatch is guarded by its actual work",
+      "scenarios": [
+        "Ready dispatch is guarded by its actual work"
+      ],
+      "oracle": "The exact native or fixture observation",
+      "source_globs": [
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_schedule.py",
+        "scripts/test_swarm_schedule.py"
+      ]
+    },
+    {
+      "id": "VP5.P1",
+      "requirement_id": "VP5",
+      "owner": "scripts/local_verify.py",
+      "statement": "Project guidance reaches the native lifecycle",
+      "scenarios": [
+        "Project guidance reaches the native lifecycle"
+      ],
+      "oracle": "The exact native or fixture observation",
+      "source_globs": [
+        "scripts/integration.py",
+        "scripts/local_verify.py",
+        "scripts/process_runner.py",
+        "scripts/test_openspec_workflow.py"
+      ]
+    }
+  ],
+  "cases": [
+    {
+      "id": "VP1.P1.positive.1",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "one canonical command executes both cases once",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "one canonical command executes both cases once",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_one_canonical_command_executes_both_cases_once",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP1.P1.negative.2",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "failed module does not produce reusable case acceptance",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "failed module does not produce reusable case acceptance",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP1.P1.negative.3",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "execution refuses fingerprints that change during test",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "execution refuses fingerprints that change during test",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP1.P1.negative.4",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "changed ignored file and inherited settings invalidate reuse",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "changed ignored file and inherited settings invalidate reuse",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP1.P1.negative.5",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "graph does not accept a same named method in another class",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "graph does not accept a same named method in another class",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP2.P1.positive.1",
+      "property_id": "VP2.P1",
+      "scenario": "Held evidence binds the exact reserved run",
+      "scenario_fingerprint": "cb291345974b6de6c25e326262ee04a3b9f3ed27005a32a75a7cc6dd8a2d9ad5",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_swarm_flow.py",
+      "observable": "drift and holdout can never promote other packet",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "drift and holdout can never promote other packet",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_drift_and_holdout_can_never_promote_other_packet",
+      "command_id": "scripts.test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "source_sha256": "d93489b63425c755391f9de7ab3edadb03e51731ad4bc892cda966b59db73e26",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP2.P1.negative.2",
+      "property_id": "VP2.P1",
+      "scenario": "Held evidence binds the exact reserved run",
+      "scenario_fingerprint": "cb291345974b6de6c25e326262ee04a3b9f3ed27005a32a75a7cc6dd8a2d9ad5",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_flow.py",
+      "observable": "replacing holdout marker does not rebind holdout",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "replacing holdout marker does not rebind holdout",
+      "test_id": "unittest::scripts.test_swarm_flow.SwarmFlowCases.test_replacing_holdout_marker_does_not_rebind_holdout",
+      "command_id": "scripts.test_swarm_flow",
+      "source_path": "scripts/test_swarm_flow.py",
+      "source_sha256": "d93489b63425c755391f9de7ab3edadb03e51731ad4bc892cda966b59db73e26",
+      "invalidation_dependencies": [
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_flow.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP3.P1.positive.1",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_swarm_campaign.py",
+      "observable": "prepared publications and git update resume without repeating jobs",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "prepared publications and git update resume without repeating jobs",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_prepared_publications_and_git_update_resume_without_repeating_jobs",
+      "command_id": "scripts.test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP3.P1.negative.2",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_campaign.py",
+      "observable": "verification stream drift during review prevents git apply",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "verification stream drift during review prevents git apply",
+      "test_id": "unittest::scripts.test_swarm_campaign.SwarmCampaignTests.test_verification_stream_drift_during_review_prevents_git_apply",
+      "command_id": "scripts.test_swarm_campaign",
+      "source_path": "scripts/test_swarm_campaign.py",
+      "source_sha256": "60f650a077fee71f090fe943f157d023bc02ca80d94dbd253c62e7af0d1423ba",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP3.P1.positive.3",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_swarm_campaign_git.py",
+      "observable": "parallel registration serializes shared worktree metadata",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "parallel registration serializes shared worktree metadata",
+      "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_parallel_registration_serializes_shared_worktree_metadata",
+      "command_id": "scripts.test_swarm_campaign_git",
+      "source_path": "scripts/test_swarm_campaign_git.py",
+      "source_sha256": "36dd39656dc62fca790bbd46196ffbb1f3b37bfd77fc6cc9b635cb13fe3ad421",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_git.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP3.P1.negative.4",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_campaign_git.py",
+      "observable": "apply preserves ignored and hidden worktree contents",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "apply preserves ignored and hidden worktree contents",
+      "test_id": "unittest::scripts.test_swarm_campaign_git.SwarmCampaignGitTest.test_apply_preserves_ignored_and_hidden_worktree_contents",
+      "command_id": "scripts.test_swarm_campaign_git",
+      "source_path": "scripts/test_swarm_campaign_git.py",
+      "source_sha256": "36dd39656dc62fca790bbd46196ffbb1f3b37bfd77fc6cc9b635cb13fe3ad421",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_git.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP3.P1.negative.5",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_campaign_host.py",
+      "observable": "failed wrong identity and interrupted attempts do not relaunch",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "failed wrong identity and interrupted attempts do not relaunch",
+      "test_id": "unittest::scripts.test_swarm_campaign_host.SwarmCampaignHostTests.test_failed_wrong_identity_and_interrupted_attempts_do_not_relaunch",
+      "command_id": "scripts.test_swarm_campaign_host",
+      "source_path": "scripts/test_swarm_campaign_host.py",
+      "source_sha256": "201edc98694f30866857bf9102716a8b3e79699d3d211aa3f69536ae6dbee41f",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_campaign_host.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP3.P1.negative.6",
+      "property_id": "VP3.P1",
+      "scenario": "A verified campaign advances only its exact target",
+      "scenario_fingerprint": "fd8e480674f2d1505a757ea06188eafa6e8a4bd38b80c5088c8a8001f1c194bb",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_generations.py",
+      "observable": "policy free summary must reproduce from bound inputs",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "policy free summary must reproduce from bound inputs",
+      "test_id": "unittest::scripts.test_swarm_generations.SwarmGenerationTests.test_policy_free_summary_must_reproduce_from_bound_inputs",
+      "command_id": "scripts.test_swarm_generations",
+      "source_path": "scripts/test_swarm_generations.py",
+      "source_sha256": "0f97152ba93dd9cb31cd688715cb6504ee053cc679a50230db84f65660e15a55",
+      "invalidation_dependencies": [
+        "scripts/swarm_campaign.py",
+        "scripts/swarm_campaign_git.py",
+        "scripts/swarm_campaign_host.py",
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_flow.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_codex_host.py",
+        "scripts/comparison_receipt.py",
+        "scripts/process_runner.py",
+        "scripts/test_swarm_generations.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP4.P1.positive.1",
+      "property_id": "VP4.P1",
+      "scenario": "Ready dispatch is guarded by its actual work",
+      "scenario_fingerprint": "974b4a3616fe882b42098adaa1f9d02188cf901ea6956d6ca35c5a7d44c5c5b8",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_swarm_schedule.py",
+      "observable": "ready refills active slice and retains result order",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "ready refills active slice and retains result order",
+      "test_id": "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_ready_refills_active_slice_and_retains_result_order",
+      "command_id": "scripts.test_swarm_schedule",
+      "source_path": "scripts/test_swarm_schedule.py",
+      "source_sha256": "e55092e147ddbefa6d517923eb62082a7069d2e70fe27a494119375e12dc358c",
+      "invalidation_dependencies": [
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_schedule.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP4.P1.negative.2",
+      "property_id": "VP4.P1",
+      "scenario": "Ready dispatch is guarded by its actual work",
+      "scenario_fingerprint": "974b4a3616fe882b42098adaa1f9d02188cf901ea6956d6ca35c5a7d44c5c5b8",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_schedule.py",
+      "observable": "falls back for overlap or undeclared writer effects",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "falls back for overlap or undeclared writer effects",
+      "test_id": "unittest::scripts.test_swarm_schedule.ScheduleSelectionTests.test_falls_back_for_overlap_or_undeclared_writer_effects",
+      "command_id": "scripts.test_swarm_schedule",
+      "source_path": "scripts/test_swarm_schedule.py",
+      "source_sha256": "e55092e147ddbefa6d517923eb62082a7069d2e70fe27a494119375e12dc358c",
+      "invalidation_dependencies": [
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_schedule.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP4.P1.negative.3",
+      "property_id": "VP4.P1",
+      "scenario": "Ready dispatch is guarded by its actual work",
+      "scenario_fingerprint": "974b4a3616fe882b42098adaa1f9d02188cf901ea6956d6ca35c5a7d44c5c5b8",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_swarm_schedule.py",
+      "observable": "halt preserves inflight outcome and blocks pending",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "halt preserves inflight outcome and blocks pending",
+      "test_id": "unittest::scripts.test_swarm_schedule.ScheduleDispatchTests.test_halt_preserves_inflight_outcome_and_blocks_pending",
+      "command_id": "scripts.test_swarm_schedule",
+      "source_path": "scripts/test_swarm_schedule.py",
+      "source_sha256": "e55092e147ddbefa6d517923eb62082a7069d2e70fe27a494119375e12dc358c",
+      "invalidation_dependencies": [
+        "scripts/swarm_schedule.py",
+        "scripts/swarm_generations.py",
+        "scripts/swarm_flow.py",
+        "scripts/test_swarm_schedule.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "APPROVED_TEST_DOUBLE",
+        "owner_replaced": "Hosted role or scheduler worker",
+        "allowed_proof": "Actual local orchestration, integrity and Git operations",
+        "forbidden_claims": [
+          "Live hosted response quality, billing or speed"
+        ]
+      }
+    },
+    {
+      "id": "VP5.P1.positive.1",
+      "property_id": "VP5.P1",
+      "scenario": "Project guidance reaches the native lifecycle",
+      "scenario_fingerprint": "a494f5b27d4aa777e0b982a8d30d5831ebbaceb36b63c3ee85113126ed1a6f53",
+      "polarity": "positive",
+      "setup": "Exact isolated fixture in scripts/test_openspec_workflow.py",
+      "observable": "project inputs reach native artifact apply and archive instructions",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "project inputs reach native artifact apply and archive instructions",
+      "test_id": "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_project_inputs_reach_native_artifact_apply_and_archive_instructions",
+      "command_id": "scripts.test_openspec_workflow",
+      "source_path": "scripts/test_openspec_workflow.py",
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4",
+      "invalidation_dependencies": [
+        "scripts/local_verify.py",
+        "scripts/process_runner.py",
+        "scripts/integration.py",
+        "scripts/test_openspec_workflow.py",
+        "scripts/integration_templates/**",
+        "openspec/config.yaml"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP5.P1.negative.2",
+      "property_id": "VP5.P1",
+      "scenario": "Project guidance reaches the native lifecycle",
+      "scenario_fingerprint": "a494f5b27d4aa777e0b982a8d30d5831ebbaceb36b63c3ee85113126ed1a6f53",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_openspec_workflow.py",
+      "observable": "wrong typed operation guidance is rejected when required",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "wrong typed operation guidance is rejected when required",
+      "test_id": "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_wrong_typed_operation_guidance_is_rejected_when_required",
+      "command_id": "scripts.test_openspec_workflow",
+      "source_path": "scripts/test_openspec_workflow.py",
+      "source_sha256": "c6dff7cbfd0038b28f19ceaaad9eec8ecd2ecbccd822e20e02296dc17357e1d4",
+      "invalidation_dependencies": [
+        "scripts/local_verify.py",
+        "scripts/process_runner.py",
+        "scripts/integration.py",
+        "scripts/test_openspec_workflow.py",
+        "scripts/integration_templates/**",
+        "openspec/config.yaml"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    }
+  ],
+  "commands": [
+    {
+      "id": "scripts.test_requirement_tests",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_requirement_tests"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_flow",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_flow"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_campaign",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_campaign_git",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign_git"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_campaign_host",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_campaign_host"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_generations",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_generations"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_swarm_schedule",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_swarm_schedule"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    },
+    {
+      "id": "scripts.test_openspec_workflow",
+      "runner": "python-unittest",
+      "cwd": ".",
+      "env": {},
+      "argv": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "scripts.test_openspec_workflow"
+      ],
+      "timeout_seconds": 180,
+      "authority": "local"
+    }
+  ]
+}

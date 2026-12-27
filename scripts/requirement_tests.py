@@ -18,6 +18,7 @@ import math
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 from typing import Any
@@ -878,6 +879,57 @@ class EvidenceGraph:
         return description
 
 
+EXECUTION_POLICY = dict(
+    OPENSPEC_TELEMETRY="0",
+    OPENSPEC_NO_UPDATE_CHECK="1",
+    DO_NOT_TRACK="1",
+    GOWORK="off",
+    GOTOOLCHAIN="auto",
+    GOFLAGS="-mod=readonly",
+    GOPROXY="off",
+    GONOPROXY="none",
+    CARGO_NET_OFFLINE="true",
+    RUSTUP_AUTO_INSTALL="0",
+)
+
+
+def effective_environment(command):
+    return {**os.environ, **command.get("env", {}), **EXECUTION_POLICY}
+
+
+@lru_cache(maxsize=64)
+def executable_bytes(path, identity):
+    return sha256_bytes(path.read_bytes())
+
+
+def execution_inputs(root, command):
+    cwd = (root / command.get("cwd", ".")).resolve()
+    env = effective_environment(command)
+    target = normalized_argv(command)[0]
+    if "/" in target:
+        candidate = cwd / target
+    else:
+        search = os.pathsep.join(str(cwd / item) for item in os.get_exec_path(env))
+        found = shutil.which(target, path=search)
+        candidate = Path(found) if found else None
+    executable = None
+    if candidate is not None and candidate.is_file():
+        candidate = candidate.resolve()
+        info = candidate.stat()
+        executable = {"path": str(candidate), "sha256": executable_bytes(
+            candidate, (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns))}
+    observers = (Path(__file__).resolve(), Path(__file__).resolve().with_name("process_runner.py"))
+    return {"env_sha256": sha256_bytes(json.dumps(env, sort_keys=True).encode()), "executable": executable,
+            "observer_sha256": {path.name: executable_bytes(path, path.stat().st_ctime_ns)
+                                for path in observers}}
+
+
+def dependency_candidates(root, pattern, files):
+    if not re.search(r"[*?\[]", pattern) and (root / pattern).is_file():
+        return [pattern]
+    return files
+
+
 def repository_files(root: Path) -> list[str]:
     result = subprocess.run(
         ["git", "ls-files", "--cached", "--others", "--exclude-standard", "-z"],
@@ -899,7 +951,7 @@ def dependency_snapshot(root: Path, patterns: list[str]) -> dict[str, list[dict[
     snapshot: dict[str, list[dict[str, str]]] = {}
     for pattern in patterns:
         matches: list[dict[str, str]] = []
-        for relative in files:
+        for relative in dependency_candidates(root, pattern, files):
             if not path_glob_matches(relative, pattern):
                 continue
             absolute = (root / relative).resolve()
@@ -918,6 +970,7 @@ def _case_evidence_fingerprint(
     graph: EvidenceGraph,
     case_id: str,
     snapshot: Callable[[Path, list[str]], dict[str, list[dict[str, str]]]],
+    execution=execution_inputs,
 ) -> str:
     case = graph.cases[case_id]
     property_row = graph.properties[case["property_id"]]
@@ -930,7 +983,8 @@ def _case_evidence_fingerprint(
         "execution": json.loads(command_key(command)),
         "runner": command["runner"],
         "test_namespace": command.get("test_namespace"),
-        "dependencies": snapshot(graph.root, case["invalidation_dependencies"]),
+        "dependencies": snapshot(graph.root, sorted(set(case["invalidation_dependencies"]) | {case["source_path"]})),
+        "effective_execution": execution(graph.root, command),
     }
     return sha256_bytes(canonical_json(value))
 
@@ -941,6 +995,7 @@ def load_observed_statuses(graph: EvidenceGraph, paths: list[Path]) -> dict[str,
 
 def _load_observed_statuses(
     graph: EvidenceGraph, paths: list[Path], fingerprint: Callable[[EvidenceGraph, str], str],
+    *, for_reuse: bool = False,
 ) -> dict[str, str]:
     statuses: dict[str, str] = {}
     for raw_path in paths:
@@ -951,11 +1006,18 @@ def _load_observed_statuses(
         report = load_json(path)
         if report.get("change") != graph.change:
             raise MatrixError(f"evidence result belongs to another change: {raw_path}")
+        failed = {command["id"] for command in report.get("commands", [])
+                  if command.get("status") != "exited" or command.get("exit_code") != 0}
         for case_id, row in report.get("cases", {}).items():
             if case_id not in graph.cases or not isinstance(row, dict):
                 continue
             if row.get("evidence_fingerprint") == fingerprint(graph, case_id):
-                statuses[case_id] = str(row.get("status", "unknown"))
+                status = str(row.get("status", "unknown"))
+                if status == "passed" and graph.cases[case_id]["command_id"] in failed:
+                    status = "command_failed"
+                if status == "passed" and for_reuse and not row.get("verified_execution"):
+                    status = "unbound_execution"
+                statuses[case_id] = status
             else:
                 statuses[case_id] = "stale"
     return statuses
@@ -975,10 +1037,12 @@ class _DependencyQuery:
         self.files: list[str] | None = None
         self.matches: dict[str, list[tuple[str, Path, str]]] = {}
         self.digests: dict[Path, str] = {}
+        self.executions = {}
 
     def _project(
         self, pattern: str, files: list[str], digests: dict[Path, str],
     ) -> list[tuple[str, Path, str]]:
+        files = dependency_candidates(self.root, pattern, files)
         if not files:
             return []
         prefix = re.split(r"[*?\[]", pattern, maxsplit=1)[0]
@@ -1012,9 +1076,16 @@ class _DependencyQuery:
         return snapshot
 
     def fingerprint(self, graph: EvidenceGraph, case_id: str) -> str:
-        return _case_evidence_fingerprint(graph, case_id, self._snapshot)
+        def execution(root, command):
+            key = command_key(command)
+            if key not in self.executions:
+                self.executions[key] = (command, execution_inputs(root, command))
+            return self.executions[key][1]
+        return _case_evidence_fingerprint(graph, case_id, self._snapshot, execution)
 
     def verify(self) -> None:
+        if any(execution_inputs(self.root, row) != observed for row, observed in self.executions.values()):
+            raise MatrixError("Effective command inputs changed during evidence collection")
         if not self.matches:
             return
         files = repository_files(self.root)
@@ -1157,6 +1228,7 @@ def reparse_unittest_report(graph: EvidenceGraph, source: Path) -> dict[str, Any
             status = "passed" if outcome == "pass" else outcome
             if row.get("status") == "missing":
                 row["status"] = status
+                row["verified_execution"] = status == "passed" and command.get("inputs_verified") is True
             elif row.get("status") != status:
                 raise MatrixError("Reparse cannot replace an existing different case result")
     states = {row["status"] for row in result["cases"].values()}
@@ -1207,6 +1279,7 @@ def run_selection(
     allow_protected: bool = False,
     require_clean: bool = False,
     requested_selectors: dict[str, Any] | None = None,
+    reuse_evidence: list[Path] | None = None,
 ) -> dict[str, Any]:
     if output.exists():
         raise MatrixError(f"refusing to overwrite evidence: {output}")
@@ -1223,6 +1296,8 @@ def run_selection(
         "cases": {},
     }
     selected_by_command: dict[str, list[str]] = defaultdict(list)
+    snapshot = _DependencyQuery(graph.root)
+    fingerprints = {key: snapshot.fingerprint(graph, key) for key in selection["cases"]}
 
     def case_result(case_id: str, status: str) -> dict[str, Any]:
         case = graph.cases[case_id]
@@ -1240,7 +1315,7 @@ def run_selection(
             "invalidation_dependencies": case["invalidation_dependencies"],
             "source_path": case["source_path"],
             "source_sha256": case.get("source_sha256"),
-            "evidence_fingerprint": case_evidence_fingerprint(graph, case_id),
+            "evidence_fingerprint": fingerprints[case_id],
         }
 
     if require_clean and (provenance.get("status") != "known" or provenance.get("dirty") is not False):
@@ -1276,23 +1351,17 @@ def run_selection(
             continue
         selected_by_command[case["command_id"]].append(case_id)
 
-    policy_env = dict(
-        OPENSPEC_TELEMETRY="0",
-        OPENSPEC_NO_UPDATE_CHECK="1",
-        DO_NOT_TRACK="1",
-        GOWORK="off",
-        GOTOOLCHAIN="auto",
-        GOFLAGS="-mod=readonly",
-        GOPROXY="off",
-        GONOPROXY="none",
-        CARGO_NET_OFFLINE="true",
-        RUSTUP_AUTO_INSTALL="0",
-    )
-    for command_id in sorted(selected_by_command):
+    reusable = _load_observed_statuses(graph, reuse_evidence or [], snapshot.fingerprint, for_reuse=True)
+    for command_id, required in sorted(selected_by_command.items()):
+        if all(reusable.get(key) == "passed" for key in required):
+            for key in required:
+                report["cases"][key] = case_result(key, "passed") | {
+                    "verified_execution": True, "reused_from": [str(path) for path in reuse_evidence or []]}
+            continue
         row = graph.commands[command_id]
         argv = normalized_argv(row)
         cwd = (graph.root / row.get("cwd", ".")).resolve()
-        env = {**os.environ, **row.get("env", {}), **policy_env}
+        env = effective_environment(row)
         process = run_process(
             argv,
             cwd,
@@ -1329,6 +1398,7 @@ def run_selection(
             "status": process_status,
             "exit_code": exit_code,
             "duration_seconds": process["duration_seconds"],
+            "runner_source": process.get("runner_source"),
             "observed_tests": observed,
             "stdout": stdout,
             "stderr": stderr,
@@ -1351,11 +1421,31 @@ def run_selection(
                 status = "command_failed"
             else:
                 status = "missing"
-            report["cases"][case_id] = case_result(case_id, status)
+            report["cases"][case_id] = case_result(case_id, status) | {
+                "verified_execution": status == "passed" and exit_code == 0}
             if status != "passed":
                 next_status = "failed" if status in {"fail", "command_failed"} else "incomplete"
                 if report["status"] != "failed":
                     report["status"] = next_status
+    report["git_finished"] = git_state(graph.root) if require_clean else provenance
+    try:
+        snapshot.verify()
+        if sha256_bytes(graph.manifest_path.read_bytes()) != report["manifest_sha256"]:
+            raise MatrixError("The requirement manifest changed during execution")
+        if parse_delta_specs(graph.change_root) != graph.specs:
+            raise MatrixError("The parsed requirements changed during execution")
+        if require_clean and report["git_finished"] != provenance:
+            raise MatrixError("The clean Git checkout changed during verification")
+    except (OSError, MatrixError) as error:
+        report["input_drift"] = str(error)
+        if report["status"] == "passed":
+            report["status"] = "incomplete"
+        for row in report["cases"].values():
+            if row["status"] == "passed":
+                row.update(status="input_drift", verified_execution=False)
+    else:
+        for command in report["commands"]:
+            command["inputs_verified"] = True
     report["finished_at"] = dt.datetime.now(dt.timezone.utc).isoformat()
     output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     return report
@@ -1408,6 +1498,7 @@ def parser() -> argparse.ArgumentParser:
     run.add_argument("--output", required=True, type=Path)
     run.add_argument("--allow-protected", action="store_true")
     run.add_argument("--require-clean", action="store_true")
+    run.add_argument("--evidence", action="append", type=Path)
     return result
 
 
@@ -1482,6 +1573,7 @@ def main(argv: list[str] | None = None) -> int:
             allow_protected=args.allow_protected,
             require_clean=args.require_clean,
             requested_selectors=requested,
+            reuse_evidence=args.evidence,
         )
         print(json.dumps({
             "status": report["status"],
