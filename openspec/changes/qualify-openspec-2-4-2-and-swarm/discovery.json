@@ -13,6 +13,7 @@
       "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_project_inputs_reach_native_artifact_apply_and_archive_instructions",
       "unittest::scripts.test_openspec_workflow.OpenSpecWorkflowIntegrationTest.test_wrong_typed_operation_guidance_is_rejected_when_required",
       "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
+      "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_complete_suite_reuse_rechecks_declared_inputs",
       "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
       "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
       "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class",
@@ -42,6 +43,7 @@
         "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
         "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
         "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
+        "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_complete_suite_reuse_rechecks_declared_inputs",
         "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class"
       ],
       "disposition": "current_change",
@@ -60,6 +62,11 @@
             },
             {
               "path": "scripts/requirement_tests.py",
+              "classification": "change_candidate",
+              "reason": "Verification reuses only a complete matching command"
+            },
+            {
+              "path": "scripts/reuse_suite_evidence.py",
               "classification": "change_candidate",
               "reason": "Verification reuses only a complete matching command"
             },

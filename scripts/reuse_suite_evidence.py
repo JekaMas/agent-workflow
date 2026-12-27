@@ -22,9 +22,11 @@ def identities(suite):
 
 
 def verified_modules(graph, report, expected):
-    if (report.get("status") != "passed" or report.get("git_finished") != evidence.git_state(graph.root)
+    if (report.get("status") != "passed" or report.get("change") != graph.change
+            or report.get("git_finished") != evidence.git_state(graph.root)
             or report["git_finished"].get("dirty") is not False):
         return set()
+    snapshot = evidence._DependencyQuery(graph.root)
     reusable = set()
     for command in report["commands"]:
         spec = graph.commands[command["id"]]
@@ -43,6 +45,15 @@ def verified_modules(graph, report, expected):
                 or command["effective_execution"] != evidence.execution_inputs(graph.root, spec)):
             continue
         module = modules[0]
+        bound = graph.by_case_command[command["id"]]
+        retained = report.get("cases", {})
+        if not bound or any(
+            key not in retained or retained[key].get("status") != "passed"
+            or retained[key].get("verified_execution") is not True
+            or retained[key].get("evidence_fingerprint") != snapshot.fingerprint(graph, key)
+            for key in bound
+        ):
+            continue
         if not all(command["observed_tests"].get(test) == "pass" for test in expected[module]):
             continue
         for stream in ("stdout", "stderr"):
@@ -51,7 +62,8 @@ def verified_modules(graph, report, expected):
                 break
         else:
             reusable.add(module)
-    return reusable
+    snapshot.verify()
+    return reusable if report["git_finished"] == evidence.git_state(graph.root) else set()
 
 
 def main():

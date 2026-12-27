@@ -273,7 +273,7 @@
       "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
       "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
       "state": "implemented",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
         "scripts/test_requirement_tests.py",
@@ -297,7 +297,7 @@
       "red_expectation": "An incorrect or incomparable observation is admitted, or valid evidence is lost",
       "green_expectation": "The fixture records its valid result or refuses the unreliable input with the expected state",
       "state": "implemented",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
         "scripts/test_requirement_tests.py",

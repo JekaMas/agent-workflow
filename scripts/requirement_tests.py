@@ -925,9 +925,13 @@ def execution_inputs(root, command):
 
 
 def dependency_candidates(root, pattern, files):
-    if not re.search(r"[*?\[]", pattern) and (root / pattern).is_file():
-        return [pattern]
-    return files
+    if not re.search(r"[*?\[]", pattern):
+        return [pattern] if (root / pattern).is_file() else []
+    glob = pattern + "/*" if pattern.split("/")[-1] == "**" else pattern
+    physical = {path.relative_to(root).as_posix() for path in root.glob(glob)
+                if path.is_file() and ".git" not in path.relative_to(root).parts}
+    matcher = path_glob_regex(pattern)
+    return sorted(physical | {path for path in files if matcher.fullmatch(path)})
 
 
 def repository_files(root: Path) -> list[str]:

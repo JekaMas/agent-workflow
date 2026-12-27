@@ -711,7 +711,7 @@ class OwnershipTest(unittest.TestCase):
         (self.root / ".gitignore").write_text("private.txt\n")
         subprocess.run(["git", "init", "-q", str(self.root)], check=True)
         for case in self.manifest["cases"]:
-            case["invalidation_dependencies"].append("private.txt")
+            case["invalidation_dependencies"].append("private*.txt")
         self.write_manifest()
         graph = self.graph()
         selection = graph.select(all_cases=True)
@@ -726,6 +726,32 @@ class OwnershipTest(unittest.TestCase):
         ignored.write_text("changed")
         fresh = evidence.run_selection(graph, selection, self.root / "ignored.json", reuse_evidence=[receipt])
         self.assertEqual(1, len(fresh["commands"]))
+
+    def test_complete_suite_reuse_rechecks_declared_inputs(self):
+        from scripts import reuse_suite_evidence
+
+        private = self.root / "private.txt"
+        private.write_text("original")
+        (self.root / ".gitignore").write_text("private.txt\nevidence/\n__pycache__/\n")
+        for case in self.manifest["cases"]:
+            case["invalidation_dependencies"].append("private.txt")
+        self.write_manifest()
+        def git(*args):
+            subprocess.run(["git", "-c", "user.name=Workflow fixture",
+                            "-c", "user.email=fixture@example.invalid", *args], cwd=self.root,
+                           check=True, capture_output=True)
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "Clean fixture")
+        graph = self.graph()
+        case_ids = {case["test_id"] for case in graph.cases.values()}
+        report = evidence.run_selection(graph, graph.select(all_cases=True),
+                                        self.root / "evidence" / "suite.json", require_clean=True)
+        expected = {"tests.ownership_test": case_ids}
+        self.assertEqual("passed", report["status"])
+        self.assertEqual(set(expected), reuse_suite_evidence.verified_modules(graph, report, expected))
+        private.write_text("changed without Git drift")
+        self.assertEqual(set(), reuse_suite_evidence.verified_modules(graph, report, expected))
 
     def test_failed_module_does_not_produce_reusable_case_acceptance(self):
         source = self.root / "tests/ownership_test.py"

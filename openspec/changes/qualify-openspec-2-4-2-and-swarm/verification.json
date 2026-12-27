@@ -46,6 +46,7 @@
       "source_globs": [
         "scripts/process_runner.py",
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/test_requirement_tests.py"
       ]
     },
@@ -135,9 +136,10 @@
       "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_one_canonical_command_executes_both_cases_once",
       "command_id": "scripts.test_requirement_tests",
       "source_path": "scripts/test_requirement_tests.py",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/process_runner.py",
         "scripts/test_requirement_tests.py"
       ],
@@ -159,9 +161,10 @@
       "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_failed_module_does_not_produce_reusable_case_acceptance",
       "command_id": "scripts.test_requirement_tests",
       "source_path": "scripts/test_requirement_tests.py",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/process_runner.py",
         "scripts/test_requirement_tests.py"
       ],
@@ -183,9 +186,10 @@
       "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_execution_refuses_fingerprints_that_change_during_test",
       "command_id": "scripts.test_requirement_tests",
       "source_path": "scripts/test_requirement_tests.py",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/process_runner.py",
         "scripts/test_requirement_tests.py"
       ],
@@ -207,9 +211,10 @@
       "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_changed_ignored_file_and_inherited_settings_invalidate_reuse",
       "command_id": "scripts.test_requirement_tests",
       "source_path": "scripts/test_requirement_tests.py",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/process_runner.py",
         "scripts/test_requirement_tests.py"
       ],
@@ -225,15 +230,41 @@
       "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
       "polarity": "negative",
       "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
+      "observable": "complete suite reuse rechecks declared inputs",
+      "red_expectation": "A changed effect, result or custody assertion is observed",
+      "green_expectation": "complete suite reuse rechecks declared inputs",
+      "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_complete_suite_reuse_rechecks_declared_inputs",
+      "command_id": "scripts.test_requirement_tests",
+      "source_path": "scripts/test_requirement_tests.py",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
+      "invalidation_dependencies": [
+        "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
+        "scripts/process_runner.py",
+        "scripts/test_requirement_tests.py"
+      ],
+      "state": "implemented",
+      "substitution": {
+        "classification": "NO_TEST_DOUBLE"
+      }
+    },
+    {
+      "id": "VP1.P1.negative.6",
+      "property_id": "VP1.P1",
+      "scenario": "Verification reuses only a complete matching command",
+      "scenario_fingerprint": "0d6ad09cc4863e63abc95317d48229b09603ca031226612f7b460eac726dea2f",
+      "polarity": "negative",
+      "setup": "Exact isolated fixture in scripts/test_requirement_tests.py",
       "observable": "graph does not accept a same named method in another class",
       "red_expectation": "A changed effect, result or custody assertion is observed",
       "green_expectation": "graph does not accept a same named method in another class",
       "test_id": "unittest::scripts.test_requirement_tests.RequirementEvidenceGraphTest.test_graph_does_not_accept_a_same_named_method_in_another_class",
       "command_id": "scripts.test_requirement_tests",
       "source_path": "scripts/test_requirement_tests.py",
-      "source_sha256": "b5a705f894a0d79d0ac1b8d9a07d4cc2ab7a9cfbdb41336e520e02d8d64c4422",
+      "source_sha256": "e5caaaf2c0476bfaa2cb3529df5eb3942bd9b576651082b1046d6f4aae433834",
       "invalidation_dependencies": [
         "scripts/requirement_tests.py",
+        "scripts/reuse_suite_evidence.py",
         "scripts/process_runner.py",
         "scripts/test_requirement_tests.py"
       ],

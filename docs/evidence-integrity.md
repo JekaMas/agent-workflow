@@ -82,9 +82,14 @@ preferred output. See [cost-sensitive decision thresholds](https://scikit-learn.
 
 Pass earlier receipts to the requirement runner with `run --evidence RECEIPT`.
 Reuse binds the exact selected cases, successful command, effective execution
-inputs and consumed files. Set explicit relative paths for ignored input files
-that the test reads. Wildcard inventories follow the repository inventory.
+inputs and consumed files. Declare the exact paths or bounded globs a test consumes. Both literal
+and glob dependencies include matching ignored files inside the repository.
 Effective inherited environment values are represented by a single digest.
 Receipts retain exact observations when a command fails or its input changes,
 and those outcomes cannot become proof of a successful command. A clean
 acceptance gate checks Git state at both ends.
+
+Run the affected evidence gate with `make check-evidence CHANGE=CHANGE`.
+It consumes matching complete module observations before running missing suites.
+Keep the full `make check` package qualification when its inputs change and
+retain its independent greens when a change affects only evidence handling.
