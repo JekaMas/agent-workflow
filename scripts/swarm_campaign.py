@@ -409,6 +409,9 @@ def integrate(root, base, config_data, directory, outcome):
     check_host_inputs(config_data)
     if flow.unchanged(checked):
         raise flow.FlowError("Combined verification evidence changed before Git application")
+    pending = result("integrated", revision=revision, evidence=verdict, observations=outcome)
+    if flow.unchanged(terminal_artifacts(directory, pending)):
+        raise flow.FlowError("Reviewed campaign evidence changed before Git application")
     decision = {name: verdict[name] for name in ("path", "resolved_path", "sha256")}
     intent = {"base": base, "revision": revision, "branch": target, "decision": decision}
     application = scope / "apply-observation.json"

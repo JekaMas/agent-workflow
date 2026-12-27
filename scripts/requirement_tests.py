@@ -1373,12 +1373,10 @@ def run_selection(
         exit_code = process["exit_code"]
         stdout = str(process["stdout"])
         stderr = str(process["stderr"])
-        stdout_complete = Path(str(process["stdout_artifact"])).read_text(
-            encoding="utf-8", errors="replace"
-        )
-        stderr_complete = Path(str(process["stderr_artifact"])).read_text(
-            encoding="utf-8", errors="replace"
-        )
+        stdout_bytes = Path(str(process["stdout_artifact"])).read_bytes()
+        stderr_bytes = Path(str(process["stderr_artifact"])).read_bytes()
+        stdout_complete = stdout_bytes.decode("utf-8", errors="replace")
+        stderr_complete = stderr_bytes.decode("utf-8", errors="replace")
         combined = stdout_complete + "\n" + stderr_complete
         if row["runner"] == "go-test-json":
             observed = parse_go_events(stdout_complete)
@@ -1400,6 +1398,9 @@ def run_selection(
             "duration_seconds": process["duration_seconds"],
             "runner_source": process.get("runner_source"),
             "observed_tests": observed,
+            "effective_execution": snapshot.executions[command_key(row)][1],
+            "stdout_sha256": sha256_bytes(stdout_bytes),
+            "stderr_sha256": sha256_bytes(stderr_bytes),
             "stdout": stdout,
             "stderr": stderr,
             "stdout_artifact": process["stdout_artifact"],

@@ -1,10 +1,9 @@
 .PHONY: check verify-go-test
 CHANGE ?= require-executable-requirement-test-matrices
+SWARM_MODULES := test_swarm_integration test_swarm_flow test_swarm_observations test_comparison_receipt \
+  test_unittest_observation test_swarm_generations test_swarm_campaign test_swarm_campaign_host \
+  test_swarm_campaign_git test_swarm_schedule
 check:
-	python3 -B -m unittest scripts.test_swarm_integration scripts.test_swarm_flow scripts.test_swarm_observations -v
-	python3 -B -m unittest scripts.test_comparison_receipt scripts.test_unittest_observation -v
-	python3 -B -m unittest scripts.test_swarm_generations -v
-	python3 -B -m unittest scripts.test_swarm_campaign scripts.test_swarm_campaign_host scripts.test_swarm_campaign_git -v
 	python3 -B scripts/test_evidence_graph_check.py
 	python3 -B scripts/test_portable_policies.py
 	python3 -B scripts/test_full_lifecycle.py
@@ -16,7 +15,9 @@ check:
 	python3 -B scripts/requirement_tests.py --root . --change "$(CHANGE)" validate
 	python3 -B scripts/discovery_ledger.py --root . --change "$(CHANGE)"
 	@evidence_dir=$$(mktemp -d data/checks/requirement-dag.XXXXXX); \
-		python3 -B scripts/requirement_tests.py --root . --change "$(CHANGE)" run --all --require-clean --output "$$evidence_dir/result.json"
+		python3 -B scripts/requirement_tests.py --root . --change "$(CHANGE)" run --all --require-clean --output "$$evidence_dir/result.json" && \
+		python3 -B scripts/reuse_suite_evidence.py --root . --change "$(CHANGE)" --evidence "$$evidence_dir/result.json" \
+			--run-missing $(foreach module,$(SWARM_MODULES),--module scripts.$(module))
 
 verify-go-test:
 	python3 scripts/local_verify.py go-test --cwd . --package "$(VERIFY_PACKAGES)" --test '$(value VERIFY_TEST)' --scope "$(VERIFY_SCOPE)" --output-dir data/checks
