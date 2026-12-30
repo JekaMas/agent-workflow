@@ -78,6 +78,25 @@ compare already exposed candidates while leaving operating authority and
 follow-up evidence explicit. Do not retune the range in order to accept a
 preferred output. See [cost-sensitive decision thresholds](https://scikit-learn.org/stable/auto_examples/model_selection/plot_cost_sensitive_learning.html).
 
+When the operation prioritizes finding real positives, use its best supported
+result at the verified scope. More false positives may be acceptable when the
+true-positive gain outweighs their cost across the declared range. Preserve
+the counts and identities of recovered and lost positives and added and removed
+false positives. A lost incumbent true positive is a measured loss. It becomes
+a veto only through a protection the operation actually declares, such as an
+explicit retention floor or a protected class of outcomes. Distinguish the cost
+of a false suggestion in a review queue from the cost of a false assertion in
+a released result. The same detector can qualify for one operation while the
+other continues to require stronger evidence.
+
+For example, moving from 20 TP and 4 FP to 24 TP and 6 FP gives four avoided
+misses and two extra false alarms. At a cost of 0.25–1 per false alarm, the
+observed benefit is 3.5–2 per evaluation. If one earlier TP was lost, record it
+alongside the five newly found positives and check any declared protection.
+Report coverage and outcomes with unknown references separately. Small
+matched comparisons can support scoped adoption after independent verification
+of the actual consumer. A wider quality claim needs evidence for that scope.
+
 ## Reuse of executed checks
 
 Pass earlier receipts to the requirement runner with `run --evidence RECEIPT`.

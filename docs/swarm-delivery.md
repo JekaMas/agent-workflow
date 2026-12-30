@@ -134,6 +134,27 @@ hypothesis should distinguish a new mechanism or source from a repeated run.
 Keep the current-generation instructions compact and retain the full source
 and failed runs where authorized readers can inspect them.
 
+Derive hypotheses from observed failures, disagreement between candidates, or
+the strongest remaining gap in the ordinary consumer. Before running, record
+the prior result and case references, the proposed cause and change, the
+predicted movement on observable outcomes, and a result that would disprove
+the explanation. Freeze the incumbent, matched cases and units, evaluator,
+known and unknown labels, held inputs when used, and scoped promotion rule.
+Identify the expected gain, allowed losses by consumer, responsible owner and
+what the next generation can learn from a positive, negative or inconclusive
+result. Prefer the smallest comparison that can change a decision. Reuse
+compatible observations and distinguish reused references from fresh evidence.
+
+Treat model combinations, judges and fine-tuning as hypotheses with their own
+comparators. Measure a composition against its strongest applicable component
+and remove the proposed addition in an ablation when that separates its effect
+from the rest of the route. Keep tuning inputs separate from the observations
+used for selection claims. For classification, use the [paired tradeoff
+receipt](evidence-integrity.md#tradeoffs-and-preservation-of-correct-decisions)
+and the actual consumer's declared priorities. Do not infer a zero-loss guard
+from a list of measured losses. Promote an independently verified gain at its
+verified scope while other hypotheses are still under investigation.
+
 Use `scripts/swarm_generations.py plan --root REPO --run-dir NEW --manifest FILE`.
 The manifest names `name`, `base_revision`, a `tracks` object with optional
 per-track `patience`, and hypotheses with `id`, `track`, `owner`, `objective`,
@@ -160,7 +181,10 @@ Use the `tracks` actions to decide whether another generation has a useful
 prospect. A declared patience threshold counts completed no-gain generations
 per track. An incomplete or failed execution has its own repair or data action.
 After `diagnose`, identify the changed mechanism, new evidence or material
-resource before authorizing another research cycle.
+resource before authorizing another research cycle. Record why the target is
+met, which distinct hypotheses can still alter the selection, or the specific
+missing signal that prevents another discriminating comparison. A count of
+completed rounds alone does not establish a quality ceiling.
 
 ### Run the complete campaign
 
